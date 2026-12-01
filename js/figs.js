@@ -926,3 +926,74 @@ FIGS['usms-wire-marks'] = () => {
   k.push(sv('rect', { x: 716, y: 378, width: 154, height: 36, rx: 8, class: 'dg-mk' }), TX(793, 396, 'Submit marks', 'dg-t2 dg-onfill'));
   return D.svg(900, 460, 'Wireframe: faculty mark entry (desktop)', k, { scale: 1 });
 };
+
+/* ================= Topic 9: Figma in practice ================= */
+FIGS['figma-ui'] = () => {
+  const k = [], r = (x, y, w, hh, cls, rx) => sv('rect', { x, y, width: w, height: hh, rx: rx == null ? 4 : rx, class: cls });
+  const area = (kids, text) => D.tip(sv('g', null, kids), text);
+  const s = (x, y, t, c, a) => TX(x, y, t, c || 'dg-s', a || 'start');
+  const mark = (x, y, n) => [sv('circle', { cx: x, cy: y, r: 11, class: 'dg-mk' }), TX(x, y, String(n), 'dg-t2 dg-onfill')];
+  k.push(r(1, 1, 558, 378, 'dg-box', 10));
+  /* 1: navigation bar + left sidebar */
+  k.push(area([r(8, 8, 26, 364, 'dg-wf'), r(14, 18, 14, 14, 'dg-wf2', 3), r(14, 44, 14, 14, 'dg-wf2', 3), r(14, 70, 14, 14, 'dg-wf2', 3),
+    r(38, 8, 128, 364, 'dg-wf'), s(46, 26, 'CSE308 · Team', 'dg-t2'), s(46, 54, 'Pages', 'dg-t2'), s(54, 72, 'Wireframes'), s(54, 89, 'Components'), s(54, 106, 'Prototype'),
+    sv('path', { d: 'M46 120 H158', class: 'dg-ln dg-thin' }), s(46, 138, 'Layers', 'dg-t2'), s(54, 156, '# S-01 Sign in'), s(66, 173, 'T  Title'), s(66, 190, '◇  Field'), s(66, 207, '◇  Button')],
+    'Navigation bar and left sidebar: the File tab lists pages and layers; the Assets tab lists components and libraries.'));
+  k.push(...mark(150, 344, 1));
+  /* 2: canvas with two frames */
+  const fr = (x, label) => [s(x, 30, label), r(x, 38, 96, 186, 'dg-box', 6), r(x + 10, 52, 76, 10, 'dg-wf2', 2), r(x + 10, 74, 56, 8, 'dg-wf2', 2), r(x + 10, 96, 76, 22, 'dg-wf', 3), r(x + 10, 126, 76, 22, 'dg-wf', 3), r(x + 10, 188, 76, 24, 'dg-mk', 3)];
+  k.push(area([r(170, 8, 244, 364, 'dg-fill3', 0), ...fr(186, 'S-01 Sign in'), ...fr(302, 'S-02 Home'), sv('rect', { x: 192, y: 184, width: 84, height: 32, rx: 2, class: 'dg-ln dg-acc' })],
+    'Canvas: one frame per screen. Hold Ctrl/⌘ and scroll to zoom; Shift + 1 fits everything on the screen.'));
+  k.push(...mark(400, 24, 2));
+  /* 3: toolbar at the bottom of the canvas */
+  k.push(area([r(196, 318, 192, 34, 'dg-box', 8), ...[0, 1, 2, 3, 4, 5].map((i) => r(206 + i * 22, 327, 16, 16, i === 1 ? 'dg-mk' : 'dg-wf2', 3)), s(346, 335, 'Dev', 'dg-s', 'middle')],
+    'Toolbar: Move, Frame, Shape, Pen, Text, Comment and Actions. The Dev Mode switch sits at its right end.'));
+  k.push(...mark(400, 335, 3));
+  /* 4: right sidebar */
+  const sec = (y, t) => [s(426, y, t, 'dg-t2'), r(426, y + 10, 118, 10, 'dg-wf2', 2)];
+  k.push(area([r(418, 8, 134, 364, 'dg-wf'), s(426, 26, 'Design', 'dg-t2'), s(484, 26, 'Prototype'), sv('path', { d: 'M426 36 H468', class: 'dg-ln dg-acc' }),
+    ...sec(58, 'Position'), ...sec(98, 'Auto layout'), ...sec(138, 'Fill'), ...sec(178, 'Stroke'), ...sec(218, 'Text'), ...sec(258, 'Export')],
+    'Right sidebar: the Design tab sets position, auto layout, fill, stroke and text; the Prototype tab sets connections between frames.'));
+  k.push(...mark(538, 344, 4));
+  return D.svg(560, 380, 'The Figma editor: (1) navigation bar and left sidebar, (2) canvas, (3) toolbar, (4) right sidebar', k, { scale: 0.95 });
+};
+FIGS['figma-button'] = () => {
+  const k = [], s = (x, y, t, c, a) => TX(x, y, t, c || 'dg-s', a || 'middle');
+  const red = (x1, y1, x2, y2, t, tx, ty) => { k.push(sv('path', { d: `M${x1} ${y1} L${x2} ${y2}`, class: 'dg-ln dg-acc' }), s(tx, ty, t, 'dg-t2 dg-acct')); };
+  /* the button with its padding drawn in */
+  k.push(sv('rect', { x: 40, y: 60, width: 220, height: 48, rx: 4, class: 'dg-mk' }), sv('rect', { x: 64, y: 72, width: 172, height: 24, rx: 1, class: 'dg-ln dg-dash', style: { stroke: '#fff' } }), s(150, 84, 'Withdraw cash', 'dg-t dg-onfill'));
+  red(40, 128, 64, 128, '24', 52, 142); red(236, 128, 260, 128, '24', 248, 142);
+  k.push(sv('path', { d: 'M40 122 V134 M64 122 V134 M236 122 V134 M260 122 V134', class: 'dg-ln dg-acc' }));
+  red(278, 60, 278, 72, '12', 292, 66); red(278, 96, 278, 108, '12', 292, 102);
+  k.push(sv('path', { d: 'M272 60 H284 M272 72 H284 M272 96 H284 M272 108 H284', class: 'dg-ln dg-acc' }));
+  s(150, 40, 'Button · auto layout, Hug × Hug, 48 px tall', 'dg-t2');
+  /* the auto layout panel as Figma shows it */
+  k.push(sv('rect', { x: 40, y: 168, width: 240, height: 108, rx: 4, class: 'dg-wf' }));
+  [['Auto layout', 'Horizontal →'], ['Gap', '8'], ['Padding', '24 · 12'], ['Width', 'Hug contents'], ['Height', 'Hug contents']].forEach(([a, b], i) => {
+    k.push(TX(52, 186 + i * 19, a, i ? 'dg-s' : 'dg-t2', 'start'), TX(268, 186 + i * 19, b, 'dg-s', 'end'));
+  });
+  /* the component set with three variants */
+  k.push(sv('rect', { x: 330, y: 52, width: 170, height: 224, rx: 4, class: 'dg-ln dg-acc dg-dash' }), s(415, 40, '❖ Button  (3 variants)', 'dg-t2 dg-acct'));
+  const v = (y, t, cls, tcls, prop) => { k.push(sv('rect', { x: 352, y, width: 126, height: 40, rx: 4, class: cls }), s(415, y + 20, t, tcls), s(415, y + 52, prop)); };
+  v(66, 'Withdraw cash', 'dg-mk', 'dg-t2 dg-onfill', 'Type = Primary');
+  v(136, 'Withdraw cash', 'dg-box', 'dg-t2', 'Type = Secondary');
+  v(206, 'Withdraw cash', 'dg-wf2', 'dg-s', 'Type = Disabled');
+  return D.svg(520, 300, 'A Button component: 24 and 12 px padding, hug sizing, and three variants', k, { scale: 1 });
+};
+FIGS['cc-signin'] = () => {
+  const { k, ph, btn, txt, box } = USMS_WF();
+  const red = (d, t, x, y) => k.push(sv('path', { d, class: 'dg-ln dg-acc' }), TX(x, y, t, 'dg-t2 dg-acct', 'end'));
+  const screen = (x, err) => {
+    ph(x, 'Sign in'); txt(x + 12, 112, 'Use your university ID.');
+    txt(x + 12, 140, 'University ID'); box(x + 12, 148, 186, 40); txt(x + 22, 168, '221902045', 'dg-t2');
+    txt(x + 12, 206, 'Password'); k.push(sv('rect', { x: x + 12, y: 214, width: 186, height: 40, rx: 8, class: err ? 'dg-errbox' : 'dg-wf' })); txt(x + 22, 234, '••••••••', 'dg-t2');
+    if (err) { txt(x + 12, 270, '⚠ ID or password is wrong.', 'dg-s dg-badt'); txt(x + 12, 288, 'Try again or reset your password.'); }
+    const by = err ? 304 : 276; btn(x + 12, by, 186, 'Sign in', true, 44); txt(x + 105, by + 64, 'Forgot password?', 'dg-s dg-acct', 'middle');
+  };
+  k.push(TX(175, 22, 'S-01 Sign in', 'dg-t2'), TX(435, 22, 'S-01b Sign in · error', 'dg-t2'));
+  screen(70, false); screen(330, true);
+  red('M70 398 H82 M70 392 V404 M82 392 V404', '24', 62, 398);
+  red('M60 188 V200 M54 188 H66 M54 200 H66', '16', 50, 194);
+  red('M60 276 V320 M54 276 H66 M54 320 H66', '48', 50, 298);
+  return D.svg(560, 440, 'Wireframes: CampusCare sign-in, default and error state', k, { scale: 1 });
+};

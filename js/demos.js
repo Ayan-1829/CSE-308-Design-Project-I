@@ -784,3 +784,71 @@ DEMOS['fidelity'] = (root) => {
   });
   root.append(demoBox('One screen, three fidelities', 'The ATM home screen at each stage of design.', t.el));
 };
+
+/* ================= Topic 9: auto layout playground ================= */
+DEMOS['autolayout'] = (root) => {
+  const S = { dir: 'h', gap: 16, pad: 16, align: 'center', width: 'hug', fill: 'hug' };
+  const TASKS = [
+    { name: 'A button', want: 'Horizontal, gap 8, padding 16, centred, hugging its content.', t: { dir: 'h', gap: 8, pad: 16, align: 'center', width: 'hug', fill: 'hug' } },
+    { name: 'A list row', want: 'Horizontal, 360 wide, gap 12, padding 16, centred; the label fills the row so the badge sits at the right edge.', t: { dir: 'h', gap: 12, pad: 16, align: 'center', width: 'fixed', fill: 'fill' } },
+    { name: 'A form column', want: 'Vertical, 360 wide, gap 16, padding 24, aligned left; the label (a field) stretches across the column.', t: { dir: 'v', gap: 16, pad: 24, align: 'start', width: 'fixed', fill: 'fill' } }];
+  const NAMES = { dir: 'Direction', gap: 'Gap', pad: 'Padding', align: 'Alignment', width: 'Frame width', fill: 'Label width' };
+  let task = -1;
+  /* Figma does not let a child fill a parent that hugs on the same axis: it fixes the parent instead */
+  const eff = (s) => Object.assign({}, s, { width: s.fill === 'fill' && s.dir === 'h' ? 'fixed' : s.width });
+  function frame(s0, small) {
+    const s = eff(s0);
+    const f = h('div', { class: 'al-frame' + (small ? ' al-small' : ''), style: { flexDirection: s.dir === 'h' ? 'row' : 'column', gap: s.gap + 'px', padding: s.pad + 'px', alignItems: { start: 'flex-start', center: 'center', end: 'flex-end' }[s.align], width: s.width === 'fixed' ? '360px' : 'fit-content' } });
+    const lab = h('div', { class: 'al-kid al-label', style: s.fill === 'fill' ? (s.dir === 'h' ? { flex: '1 1 0' } : { alignSelf: 'stretch' }) : {} }, 'Label');
+    f.append(h('div', { class: 'al-kid al-icon', 'aria-hidden': 'true' }), lab, h('div', { class: 'al-kid al-badge' }, '3'));
+    return f;
+  }
+  const view = h('div', { class: 'al-stage' }), target = h('div', { class: 'al-stage al-target' }), css = h('pre', { class: 'code al-css' }), note = h('p', { class: 'small muted' }), result = h('div', { class: 'al-result' });
+  const ctl = {
+    dir: seg([{ v: 'h', l: 'Horizontal →' }, { v: 'v', l: 'Vertical ↓' }], S.dir, (v) => { S.dir = v; mkAlign(); paint(); }),
+    width: seg([{ v: 'hug', l: 'Hug contents' }, { v: 'fixed', l: 'Fixed 360' }], S.width, (v) => { S.width = v; paint(); }),
+    fill: seg([{ v: 'hug', l: 'Hug contents' }, { v: 'fill', l: 'Fill container' }], S.fill, (v) => { S.fill = v; paint(); })
+  };
+  /* the cross-axis alignment is named the way Figma names it: top/bottom in a row, left/right in a column */
+  const alignWrap = h('span');
+  function mkAlign() {
+    const L = S.dir === 'h' ? ['Top', 'Centre', 'Bottom'] : ['Left', 'Centre', 'Right'];
+    ctl.align = seg(['start', 'center', 'end'].map((v, i) => ({ v, l: L[i] })), S.align, (v) => { S.align = v; paint(); });
+    clear(alignWrap).append(ctl.align.el);
+  }
+  mkAlign();
+  const slider = (key) => { const out = h('b', { class: 'al-num' }), inp = h('input', { type: 'range', min: 0, max: 40, step: 4, value: S[key], 'aria-label': NAMES[key] });
+    inp.addEventListener('input', () => { S[key] = +inp.value; paint(); }); return { el: h('span', { class: 'row tight' }, inp, out), set: (v) => { inp.value = v; }, out }; };
+  const gap = slider('gap'), pad = slider('pad');
+  function paint() {
+    const s = eff(S);
+    gap.out.textContent = S.gap; pad.out.textContent = S.pad;
+    clear(view).append(frame(S));
+    css.textContent = `.frame { display: flex; flex-direction: ${s.dir === 'h' ? 'row' : 'column'};\n  gap: ${S.gap}px; padding: ${S.pad}px; align-items: ${{ start: 'flex-start', center: 'center', end: 'flex-end' }[S.align]};\n  width: ${s.width === 'fixed' ? '360px' : 'fit-content'}; }\n.label { ${S.fill === 'fill' ? (s.dir === 'h' ? 'flex: 1 1 0;' : 'align-self: stretch;') : 'flex: none;'} }`;
+    note.textContent = S.fill === 'fill' && S.dir === 'h' && S.width === 'hug' ? 'A child cannot fill a frame that hugs it in the same direction, so Figma switches the frame to a fixed width.' : '';
+    clear(result);
+  }
+  function check() {
+    clear(result);
+    if (task < 0) return;
+    const t = eff(TASKS[task].t), s = eff(S), bad = Object.keys(NAMES).filter((key) => t[key] !== s[key]);
+    if (!bad.length) result.append(h('p', { class: 'ok' }, h('b', null, 'Matches the target.'), ' This is exactly what you would set in Figma.'));
+    else result.append(h('p', { class: 'bad' }, h('b', null, 'Not yet. Change these:')), h('div', { class: 'row tight' }, bad.map((key) => h('span', { class: 'al-chip' }, NAMES[key]))));
+  }
+  const taskBox = h('div', { class: 'al-task' });
+  function pickTask(i) {
+    task = i; clear(taskBox); clear(target); clear(result);
+    if (i < 0) return;
+    taskBox.append(h('p', null, h('b', null, TASKS[i].name + ': '), TASKS[i].want));
+    target.append(h('div', { class: 'small muted' }, 'Target'), frame(TASKS[i].t, true));
+  }
+  const reset = () => { Object.assign(S, { dir: 'h', gap: 16, pad: 16, align: 'center', width: 'hug', fill: 'hug' }); ['dir', 'width', 'fill'].forEach((key) => ctl[key].set(S[key], true)); mkAlign(); gap.set(S.gap); pad.set(S.pad); paint(); };
+  const taskSeg = seg([{ v: -1, l: 'Free play' }].concat(TASKS.map((t, i) => ({ v: i, l: 'Exercise ' + (i + 1) }))), -1, (v) => { pickTask(v); });
+  root.append(demoBox('Auto layout playground', 'Change the settings as you would in Figma’s Design tab and watch the frame. Pick an exercise, match the target, then press Check.',
+    h('div', { class: 'row tight' }, taskSeg.el), taskBox,
+    h('div', { class: 'al-grid' },
+      h('div', null, h('div', { class: 'al-ctl' }, ...[['Direction', ctl.dir.el], ['Gap', gap.el], ['Padding', pad.el], ['Alignment', alignWrap], ['Frame width', ctl.width.el], ['Label width', ctl.fill.el]].flatMap(([l, c]) => [h('span', { class: 'al-l' }, l), c])),
+        h('div', { class: 'row tight al-btns' }, h('button', { type: 'button', class: 'btn pri sm', onclick: check }, 'Check'), h('button', { type: 'button', class: 'btn sm', onclick: reset }, 'Reset')), result),
+      h('div', null, h('div', { class: 'al-views' }, view, target), note, h('details', { class: 'al-cssh' }, h('summary', null, 'Show it as CSS (what Dev Mode shows)'), css)))));
+  paint();
+};

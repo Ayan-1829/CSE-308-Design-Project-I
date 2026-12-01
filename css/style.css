@@ -1214,3 +1214,37 @@ pre.code{border:1px solid var(--line);border-radius:4px}
 .site-header{row-gap:14px}
 @media (max-width:480px){.head-tools .btn{padding-left:9px;padding-right:9px}.head-tools .btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 /* /help */
+
+/* figma practice (topic 9): auto layout playground and the error field in wireframes */
+.dg-errbox{fill:var(--sheet-2);stroke:var(--bad);stroke-width:2}
+.al-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:26px;align-items:start;margin-top:10px}
+.al-ctl{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;align-items:center}
+.al-l{font:600 15px var(--f-head);color:var(--ink-2)}
+.al-ctl .seg button{font-size:14px;padding:5px 9px}
+.al-ctl input[type=range]{width:180px}
+.al-btns{margin-top:12px}
+.al-num{min-width:2ch;font-family:var(--f-mono)}
+.al-stage{min-height:96px;padding:12px;border:1px dashed var(--line);border-radius:4px;background:var(--sheet);overflow:hidden}
+.al-views{display:flex;gap:10px;align-items:stretch}.al-views>.al-stage{flex:1.4 1 0;min-width:0}.al-views>.al-target{flex:1 1 0}
+.al-target{opacity:.85}
+.al-target:empty{display:none}
+.al-frame{display:flex;box-sizing:border-box;max-width:100%;border:1.5px solid var(--accent);border-radius:4px;background:repeating-linear-gradient(45deg,var(--accent-soft) 0 6px,transparent 6px 12px)}
+.al-kid{background:var(--sheet);border:1px solid var(--ink-3);border-radius:4px;font:600 16px/1 var(--f-accessible);color:var(--ink);padding:10px 12px;flex:none}
+.al-icon{width:24px;height:24px;padding:0;background:var(--ac)}
+.al-badge{padding:6px 9px;font-size:14px}
+.al-small{zoom:.72}
+.al-cssh{margin-top:8px;font-size:16px}.al-cssh summary{cursor:pointer;color:var(--ink-2)}
+.al-css{margin-top:4px;white-space:pre-wrap}
+.al-result p{margin:6px 0 0}.al-result .ok{color:var(--ok)}.al-result .bad{color:var(--bad)}
+.al-chip{display:inline-block;border:1px solid var(--bad);color:var(--bad);border-radius:3px;padding:2px 8px;font-size:15px;margin-top:4px}
+.al-task p{margin:8px 0 0;font-size:.9em}
+/* tables and lists on the Figma slides */
+.slide .fg-tab td:first-child,.slide .fg-tab th:first-child{white-space:nowrap}
+.slide .fg-tab kbd{white-space:nowrap}
+.slide .fg-left li{text-align:left}
+@media (max-width:900px),(pointer:coarse) and (max-height:540px){.al-grid{grid-template-columns:1fr}}
+/* Bengali runs longer: these slides shrink a little only in Bengali (the inline zoom is the English fit) */
+html[data-lang="bn"] .slide[data-title="Figma shortcuts you will use every day"] .slide-inner{zoom:.93}
+html[data-lang="bn"] .slide[data-title="Where to practise Figma"] .slide-inner{zoom:.86!important}
+html[data-lang="bn"] .slide[data-title="Example: the CampusCare sign-in screen"] .slide-inner{zoom:.98}
+/* /figma practice */
