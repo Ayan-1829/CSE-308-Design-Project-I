@@ -347,21 +347,91 @@ FIGS['seq-frags'] = () => seqDiagram({
   items: [{ frag: 'loop', guard: '[for each book returned]', x1: 20, x2: 625 }, { m: ['u', 's', 'scan(bookId)'] }, { m: ['s', 'd', 'markReturned(bookId)'] },
     { frag: 'opt', guard: '[book is overdue]', x1: 40, x2: 610 }, { m: ['s', 's', 'computeFine()', 'self'] }, { m: ['s', 'u', 'showFine(amount)'] }, { end: true }, { end: true }]
 }, null, 'Combined fragments: loop and opt');
-FIGS['comm-atm'] = () => {
-  const k = [];
-  const node = (x, y, t, w) => k.push(R(x - (w || 120) / 2, y - 20, w || 120, 40, t, { cls: 'dg-fill1', rx: 3, tcls: 'dg-t dg-u' }));
-  k.push(D.actor(80, 150, 'Customer'));
-  node(360, 180, ':ATM'); node(360, 40, ':BankServer', 140); node(650, 40, ':Account');
-  k.push(L([[100, 190], [300, 185]]), L([[360, 160], [360, 60]]), L([[430, 40], [590, 40]]));
-  k.push(L([[235, 200], [285, 200]], { end: 'arrow' }), TX(120, 226, '1: insertCard()\n3: enterPIN(pin)\n6: withdraw(amount)', 'dg-m', 'start'));
-  k.push(L([[165, 170], [115, 170]], { end: 'arrow' }), TX(118, 120, '2: requestPIN()\n12: cash, receipt\n13: ejectCard()', 'dg-m', 'start'));
-  k.push(L([[378, 140], [378, 100]], { end: 'arrow' }), TX(388, 118, '4: verifyPIN(card, pin)\n7: withdraw(acct, amt)', 'dg-m', 'start'));
-  k.push(L([[342, 90], [342, 130]], { end: 'arrow' }), TX(334, 112, '5: valid\n11: approved', 'dg-m', 'end'));
-  k.push(L([[470, 22], [540, 22]], { end: 'arrow' }), TX(505, 4 + 70, '8: getBalance()\n9: debit(amount)', 'dg-m'));
-  k.push(L([[540, 58], [470, 58]], { end: 'arrow' }), TX(505, 100, '8.1: balance', 'dg-m'));
-  k.push(sv('path', { d: 'M410 200 C470 200 470 240 410 236', class: 'dg-ln' }), TX(478, 222, '10: dispenseCash()', 'dg-m', 'start'));
-  return D.svg(740, 290, 'Communication diagram of the same withdrawal', k);
+/* The ATM withdrawal as a communication diagram, numbered exactly like SEQ_ATM (1-16).
+   Each label sits beside its own arrow; arrows run parallel to their link. upto = the current step (stepper), or null. */
+const COMM_ATM = [
+  /* [link group, n, text]; groups: cr = Customer→ATM, cl = ATM→Customer, up = ATM→BankServer, dn = BankServer→ATM, br = BankServer→Account, bl = Account→BankServer, self = ATM→ATM */
+  ['cr', 1, '1: insertCard()'], ['cl', 2, '2: requestPIN()'], ['cr', 3, '3: enterPIN(pin)'], ['up', 4, '4: verifyPIN(card, pin)'], ['dn', 5, '5: valid'],
+  ['cr', 6, '6: withdraw(amount)'], ['up', 7, '7: withdraw(acct, amount)'], ['br', 8, '8: getBalance()'], ['bl', 9, '9: balance'],
+  ['br', 10, '10 [amount ≤ balance]: debit(amount)'], ['dn', 11, '11: approved'], ['self', 12, '12: dispenseCash()'], ['cl', 13, '13: cash, receipt'],
+  ['dn', 14, '14 [else]: insufficient funds'], ['cl', 15, '15: showError()'], ['cl', 16, '16: ejectCard()']];
+function commATM(upto) {
+  const k = [], st = (n) => (upto == null ? '' : n > upto ? ' dg-future' : n === upto ? ' dg-hl' : '');
+  const grp = (g) => COMM_ATM.filter((m) => m[0] === g);
+  const node = (cx, cy, t, w) => k.push(R(cx - w / 2, cy - 20, w, 40, t, { cls: 'dg-fill1', rx: 3, tcls: 'dg-t dg-u' }));
+  /* objects and links */
+  k.push(D.actor(70, 296, 'Customer'));
+  k.push(L([[92, 330], [270, 330]]), L([[330, 110], [330, 310]]), L([[405, 90], [660, 90]]));
+  k.push(sv('path', { d: 'M390 320 H432 V342 H390', class: 'dg-ln' }));
+  node(330, 330, ':ATM', 120); node(330, 90, ':BankServer', 150); node(720, 90, ':Account', 120);
+  /* one arrow per direction of a link, with its labels stacked beside it */
+  const arrow = (g, pts, lab) => {
+    const ms = grp(g), on = upto != null && ms.some((m) => m[1] === upto), done = upto == null || ms.some((m) => m[1] <= upto);
+    k.push(sv('g', { class: 'dg-msg' + (on ? ' dg-hl' : done ? '' : ' dg-future') }, L(pts, { end: 'arrow' })));
+    ms.forEach((m, i) => { const [x, y, a] = lab(i, ms.length); k.push(sv('g', { class: 'dg-msg' + st(m[1]) }, TX(x, y, m[2], 'dg-m dg-mlbl', a))); });
+  };
+  arrow('cr', [[150, 314], [212, 314]], (i, n) => [181, 296 - (n - 1 - i) * 17, 'middle']);
+  arrow('cl', [[212, 346], [150, 346]], (i) => [181, 364 + i * 17, 'middle']);
+  arrow('up', [[346, 250], [346, 190]], (i) => [358, 212 + i * 17, 'start']);
+  arrow('dn', [[314, 160], [314, 220]], (i) => [302, 172 + i * 17, 'end']);
+  arrow('br', [[500, 74], [566, 74]], (i, n) => [533, 57 - (n - 1 - i) * 17, 'middle']);
+  arrow('bl', [[566, 106], [500, 106]], (i) => [533, 124 + i * 17, 'middle']);
+  arrow('self', [[446, 320], [446, 342]], () => [456, 331, 'start']);
+  return D.svg(800, 432, 'Communication diagram of the ATM withdrawal, messages 1 to 16', k, { scale: 1.1 });
+}
+FIGS['comm-atm'] = () => commATM(null);
+
+/* ---------- Topic 7: one small picture per notation (cards on the notation slides) ---------- */
+const NOTE = (x, y, w, hh, t) => sv('g', null, sv('path', { d: `M${x} ${y} H${x + w - 12} L${x + w} ${y + 12} V${y + hh} H${x} Z`, class: 'dg-box dg-fill2' }), sv('path', { d: `M${x + w - 12} ${y} V${y + 12} H${x + w}`, class: 'dg-ln dg-thin' }), TX(x + (w - 6) / 2, y + hh / 2, t, 'dg-s'));
+const HEAD = (cx, y, t, w) => R(cx - (w || 96) / 2, y, w || 96, 32, t, { cls: 'dg-fill1', rx: 3, tcls: 'dg-t dg-u' });
+const LIFE = (x, y1, y2) => sv('path', { d: `M${x} ${y1} V${y2}`, class: 'dg-ln dg-dash dg-life' });
+const NSVG = (k, label, hh) => D.svg(270, hh || 150, label, k, { scale: 1 });
+const NSEQ = (items, hl, label, parts) => seqDiagram({ w: 270, numbered: false, scale: 1, parts: parts || [{ id: 'a', label: ':ATM', x: 60, w: 96 }, { id: 'b', label: ':Bank', x: 210, w: 96 }], items }, hl, label);
+/* participants */
+FIGS['n-seq-actor'] = () => NSVG([D.actor(135, 6, 'Customer'), LIFE(135, 96, 146)], 'Actor with its lifeline');
+FIGS['n-seq-lifeline'] = () => NSVG([HEAD(135, 8, 'atm1 : ATM', 130), LIFE(135, 40, 146)], 'Lifeline: an object box with a dashed line');
+FIGS['n-seq-activation'] = () => NSVG([HEAD(55, 8, ':ATM'), HEAD(210, 8, ':Bank'), LIFE(55, 40, 146), LIFE(210, 40, 146),
+  sv('rect', { x: 205, y: 68, width: 10, height: 58, class: 'dg-box dg-act', style: { stroke: 'var(--accent)', strokeWidth: 2 } }),
+  L([[60, 72], [204, 72]], { end: 'arrow' }), TX(132, 60, 'verifyPIN()', 'dg-s'), L([[204, 122], [60, 122]], { end: 'open', dash: true }), TX(132, 110, 'valid', 'dg-s')], 'Activation bar while the bank is busy');
+FIGS['n-seq-note'] = () => NSVG([HEAD(60, 8, ':ATM'), LIFE(60, 40, 146), sv('path', { d: 'M60 92 H128', class: 'dg-ln dg-dash dg-thin' }), NOTE(128, 66, 132, 52, 'at most 3\nPIN attempts')], 'A note attached to a lifeline');
+FIGS['n-seq-create'] = () => NSVG([HEAD(55, 8, ':ATM'), LIFE(55, 40, 146), L([[60, 92], [158, 92]], { end: 'open', dash: true }), TX(110, 80, '«create»', 'dg-s'),
+  HEAD(210, 76, ':Receipt', 104), LIFE(210, 108, 146)], 'A create message: the new object starts where the arrow arrives');
+FIGS['n-seq-destroy'] = () => NSVG([HEAD(55, 8, ':ATM'), HEAD(210, 8, ':Session'), LIFE(55, 40, 146), LIFE(210, 40, 112), L([[60, 112], [202, 112]], { end: 'arrow' }), TX(132, 100, '«destroy»', 'dg-s'),
+  sv('path', { d: 'M200 102 L220 122 M220 102 L200 122', class: 'dg-ln dg-strong', style: { strokeWidth: 2.4 } })], 'A destroy message ends the lifeline with an X');
+/* messages */
+FIGS['n-seq-sync'] = () => NSEQ([{ m: ['a', 'b', 'verifyPIN(pin)'] }], 1, 'Synchronous message');
+FIGS['n-seq-reply'] = () => NSEQ([{ m: ['a', 'b', 'verifyPIN(pin)'] }, { m: ['b', 'a', 'valid', 'reply'] }], 2, 'Reply message');
+FIGS['n-seq-async'] = () => NSEQ([{ m: ['a', 'b', 'sendSMS(text)', 'async'] }], 1, 'Asynchronous message');
+FIGS['n-seq-self'] = () => NSEQ([{ m: ['a', 'a', 'dispenseCash()', 'self'] }], 1, 'Self message');
+FIGS['n-seq-found'] = () => NSEQ([{ m: [null, 'b', 'cardInserted()', 'found'] }], 1, 'Found message', [{ id: 'b', label: ':ATM', x: 205, w: 96 }]);
+FIGS['n-seq-lost'] = () => NSEQ([{ m: ['a', null, 'alarm()', 'lost'] }], 1, 'Lost message', [{ id: 'a', label: ':ATM', x: 60, w: 96 }]);
+/* combined fragments */
+const NFRAG = (items, label) => seqDiagram({ w: 270, numbered: false, scale: 1, firstGap: 18, headH: 36, parts: [{ id: 'a', label: ':ATM', x: 60, w: 96 }, { id: 'b', label: ':Bank', x: 210, w: 96 }], items }, null, label);
+FIGS['n-frag-alt'] = () => NFRAG([{ frag: 'alt', guard: '[PIN valid]', x1: 8, x2: 262 }, { m: ['a', 'b', 'withdraw()'] }, { els: '[else]' }, { m: ['a', 'a', 'showError()', 'self'] }, { end: true }], 'alt fragment');
+FIGS['n-frag-opt'] = () => NFRAG([{ frag: 'opt', guard: '[fine > 0]', x1: 8, x2: 262 }, { m: ['a', 'b', 'payFine()'] }, { end: true }], 'opt fragment');
+FIGS['n-frag-loop'] = () => NFRAG([{ frag: 'loop', guard: '[for each note]', x1: 8, x2: 262 }, { m: ['a', 'a', 'count()', 'self'] }, { end: true }], 'loop fragment');
+FIGS['n-frag-par'] = () => NFRAG([{ frag: 'par', guard: '', x1: 8, x2: 262 }, { m: ['a', 'b', 'logTransaction()', 'async'] }, { els: ' ' }, { m: ['a', 'a', 'printReceipt()', 'self'] }, { end: true }], 'par fragment');
+FIGS['n-frag-ref'] = () => {
+  const svg = NFRAG([{ gap: 46 }], 'ref fragment'), x1 = 8, y1 = 74;
+  svg.append(sv('rect', { x: x1, y: y1, width: 254, height: 44, class: 'dg-box' }), sv('path', { d: `M${x1} ${y1} V${y1 + 20} H${x1 + 44} L${x1 + 52} ${y1 + 12} V${y1} Z`, class: 'dg-fragtab' }),
+    sv('path', { d: `M${x1} ${y1 + 20} H${x1 + 44} L${x1 + 52} ${y1 + 12} V${y1}`, class: 'dg-ln' }), TX(x1 + 22, y1 + 10, 'ref', 'dg-t'), TX(150, y1 + 26, 'Authenticate customer', 'dg-t2'));
+  return svg;
 };
+FIGS['n-frag-break'] = () => NFRAG([{ frag: 'break', guard: '[card blocked]', x1: 8, x2: 262 }, { m: ['a', 'a', 'retainCard()', 'self'] }, { end: true }, { m: ['a', 'b', 'logEvent()'] }], 'break fragment');
+/* communication diagram notation (drawn 220 wide: four cards share a row) */
+const CO = (cx, cy, t, w) => R(cx - (w || 80) / 2, cy - 17, w || 80, 34, t, { cls: 'dg-fill1', rx: 3, tcls: 'dg-t dg-u' });
+const CM = (x, y, t, a) => TX(x, y, t, 'dg-m dg-mlbl', a || 'middle');
+const CA = (pts) => sv('g', { class: 'dg-msg dg-hl' }, L(pts, { end: 'arrow' }));
+const CSVG = (k, label, hh) => D.svg(220, hh, label, k, { scale: 1 });
+FIGS['n-com-object'] = () => CSVG([CO(110, 30, 'atm1 : ATM', 124), CO(110, 86, ':Account', 100), TX(110, 122, 'named · anonymous', 'dg-s')], 'Objects in a communication diagram', 134);
+FIGS['n-com-actor'] = () => CSVG([D.actor(110, 10, 'Customer')], 'Actor', 104);
+FIGS['n-com-link'] = () => CSVG([CO(45, 66, ':ATM'), CO(175, 66, ':Bank'), L([[85, 66], [135, 66]], { cls: 'dg-acc' })], 'A link between two objects', 116);
+FIGS['n-com-message'] = () => CSVG([CO(45, 66, ':ATM'), CO(175, 66, ':Bank'), L([[85, 66], [135, 66]]), CA([[90, 48], [130, 48]]), CM(110, 30, '1: verifyPIN(pin)'), L([[130, 84], [90, 84]], { end: 'arrow' }), CM(110, 102, '2: valid')], 'A numbered message with its direction arrow', 116);
+FIGS['n-com-nested'] = () => CSVG([CO(45, 48, ':ATM'), CO(172, 48, ':Bank'), CO(172, 138, ':Account', 92), L([[85, 48], [132, 48]]), L([[172, 65], [172, 121]]),
+  CA([[92, 30], [126, 30]]), CM(108, 12, '1: withdraw()'), CA([[184, 76], [184, 112]]), CM(160, 86, '1.1: getBalance()', 'end'), CM(160, 103, '1.2: debit(amt)', 'end')], 'Nested numbering: 1.1 and 1.2 happen inside 1', 160);
+FIGS['n-com-guard'] = () => CSVG([CO(45, 66, ':Bank'), CO(175, 66, ':Account', 86), L([[85, 66], [132, 66]]), CA([[90, 48], [128, 48]]), CM(110, 30, '2 [amt ≤ bal]: debit(amt)')], 'A guard in a message label', 92);
+FIGS['n-com-iteration'] = () => CSVG([CO(45, 66, ':Library'), CO(175, 66, ':Book'), L([[85, 66], [135, 66]]), CA([[90, 48], [130, 48]]), CM(110, 30, '3 *[each book]: scan()')], 'Iteration: * repeats the message', 92);
+FIGS['n-com-self'] = () => CSVG([CO(110, 100, ':ATM'), sv('path', { d: 'M94 83 V52 H126 V83', class: 'dg-ln' }), CA([[98, 40], [122, 40]]), CM(110, 22, '12: dispenseCash()')], 'A self link: the object sends a message to itself', 124);
 
 /* ---------- Topic 8: class diagrams ---------- */
 FIGS['class-box'] = () => {

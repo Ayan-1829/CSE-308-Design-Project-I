@@ -628,19 +628,31 @@ DEMOS['uc-game'] = (root) => scoreGame(root, 'Include, extend or generalization?
 ], [{ v: 'inc', l: '«include»' }, { v: 'ext', l: '«extend»' }, { v: 'gen', l: 'generalization' }]);
 
 /* ================= Topic 7: sequence ================= */
-DEMOS['seq-step'] = (root) => {
-  const WHY = ['The customer starts the interaction by inserting a card into the ATM object.', 'The ATM answers by asking for the PIN (a message back to the actor).', 'The customer types the PIN.', 'The ATM cannot check the PIN itself; it sends a synchronous request to the bank server and waits.', 'A reply (dashed arrow) returns the result: the PIN is valid.',
+const ATM_WHY = ['The customer starts the interaction by inserting a card into the ATM object.', 'The ATM answers by asking for the PIN (a message back to the actor).', 'The customer types the PIN.', 'The ATM cannot check the PIN itself; it sends a synchronous request to the bank server and waits.', 'A reply returns the result: the PIN is valid (a dashed arrow in the sequence diagram).',
     'The customer asks to withdraw an amount.', 'The ATM forwards the request to the bank server.', 'The bank server asks the Account object for its balance.', 'The balance is returned.',
     'alt, first operand [amount ≤ balance]: the account is debited…', '…and the server tells the ATM the withdrawal is approved.', 'A self-message: the ATM runs its own dispenseCash() operation.', 'Cash and receipt go back to the customer.',
     '[else] operand: only one operand of an alt runs. Here the server replies “insufficient funds”…', '…and the ATM shows an error to the customer.', 'Whatever happened, the card is ejected at the end.'];
-  const box = h('div', { class: 'fig-box' }), note = h('div', { class: 'note' }), total = WHY.length;
+/* A diagram you step through one message at a time. The figure keeps its zoom button, and the zoomed view
+   steps too (core.js FIGZOOM reads fig.fzStep). o: {title, sub, total, why[], draw(s) -> svg, side} */
+function stepFig(root, o) {
   let s = 1;
-  const sl = h('input', { type: 'range', min: 1, max: total, value: 1, 'aria-label': 'Message number', oninput: (e) => { s = +e.target.value; draw(); } });
-  function draw() { clear(box); box.append(seqDiagram(SEQ_ATM, s, 'Sequence diagram, message ' + s)); note.innerHTML = '<b>Message ' + s + ':</b> ' + WHY[s - 1]; sl.value = s; }
-  root.append(demoBox('Step through the withdrawal', 'Move one message at a time. Time runs downward; the highlighted arrow is the current message.',
-    h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn', onclick: () => { s = Math.max(1, s - 1); draw(); } }, '◀ Back'), h('button', { type: 'button', class: 'btn pri', onclick: () => { s = Math.min(total, s + 1); draw(); } }, 'Next ▶'), sl), note, box));
+  const box = h('div', { class: 'fig-box' }), fig = h('figure', { class: 'fig step-fig' }, box), note = h('div', { class: 'note' }), count = h('span', { class: 'small muted' });
+  const sl = h('input', { type: 'range', min: 1, max: o.total, value: 1, 'aria-label': 'Message number', oninput: (e) => { s = +e.target.value; draw(); } });
+  const text = () => 'Message ' + s + ': ' + o.why[s - 1];
+  function draw() { clear(box); box.append(o.draw(s)); note.innerHTML = '<b>Message ' + s + ':</b> ' + o.why[s - 1]; sl.value = s; count.textContent = s + ' / ' + o.total; }
+  const go = (d) => { s = Math.max(1, Math.min(o.total, s + d)); draw(); };
+  fig.fzStep = { go, text, at: () => s, total: o.total };
+  root.append(demoBox(o.title, null, h('div', { class: 'stepper' }, fig,
+    h('div', { class: 'step-side' }, h('p', { class: 'sub demo-sub' }, o.sub), h('div', { class: 'row tight' }, h('button', { type: 'button', class: 'btn', onclick: () => go(-1) }, '◀ Back'), h('button', { type: 'button', class: 'btn pri', onclick: () => go(1) }, 'Next ▶')),
+      h('div', { class: 'row tight' }, sl, count), note, o.side || null))));
   draw();
-};
+}
+DEMOS['seq-step'] = (root) => stepFig(root, { title: 'Step through the withdrawal', sub: 'Customer, ATM, bank server and account cooperate to withdraw cash; the alt fragment holds the success and “insufficient funds” paths. Time runs downward; the highlighted arrow is the current message.',
+  total: ATM_WHY.length, why: ATM_WHY, draw: (s) => seqDiagram(SEQ_ATM, s, 'Sequence diagram, message ' + s),
+  side: h('p', { class: 'small muted' }, 'Use the zoom button on the diagram for a full-screen view; Back and Next work there too.') });
+DEMOS['comm-step'] = (root) => stepFig(root, { title: 'The same withdrawal as a communication diagram', sub: 'Same objects, same 16 messages, same numbers as the sequence diagram. Each arrow runs along its link and points from sender to receiver; its labels sit beside it.',
+  total: ATM_WHY.length, why: ATM_WHY, draw: (s) => commATM(s),
+  side: h('p', { class: 'small muted' }, 'Read the numbers, not the positions: order comes only from the sequence numbers. 10 and 14 carry the guards of the two alt operands.') });
 
 /* ================= Topic 8: class diagrams ================= */
 DEMOS['uml-parse'] = (root) => {

@@ -204,7 +204,7 @@ function consoleEl(label) {
 
 /* zoom:begin -- a zoom button on every figure and diagram image, opening it full screen */
 (function FIGZOOM() {
-  var SEL = 'figure.fig, .uml-out';
+  var SEL = 'figure.fig:not(.nfig), .uml-out';
   var ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg>';
   function media(box) { return box.querySelector('svg.dg') || box.querySelector('img'); }
   function addButtons(root) {
@@ -221,6 +221,8 @@ function consoleEl(label) {
   function build() {
     ov = document.createElement('div'); ov.className = 'fz-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     ov.innerHTML = '<div class="fz-bar"><span class="fz-cap"></span><span class="fz-tools">' +
+      '<button type="button" class="fz-t fz-st" data-z="prev" aria-label="Previous step">◀</button><span class="fz-st fz-n" aria-live="polite"></span>' +
+      '<button type="button" class="fz-t fz-st" data-z="next" aria-label="Next step">▶</button><span class="fz-st fz-sep"></span>' +
       '<button type="button" class="fz-t" data-z="out" aria-label="Zoom out">−</button><span class="fz-pct" aria-live="polite"></span>' +
       '<button type="button" class="fz-t" data-z="in" aria-label="Zoom in">+</button><button type="button" class="fz-t fz-w" data-z="fit">Fit</button>' +
       '<button type="button" class="fz-t" data-z="close" aria-label="Close">✕</button></span></div><div class="fz-stage"><div class="fz-inner"></div></div>';
@@ -228,7 +230,7 @@ function consoleEl(label) {
     stage = ov.querySelector('.fz-stage'); inner = ov.querySelector('.fz-inner'); pct = ov.querySelector('.fz-pct');
     ov.querySelector('.fz-tools').addEventListener('click', function (e) {
       var z = e.target.closest('[data-z]'); if (!z) return; z = z.getAttribute('data-z');
-      if (z === 'close') close(); else if (z === 'fit') setK(fit); else zoomAt(z === 'in' ? 1.25 : 0.8);
+      if (z === 'close') close(); else if (z === 'fit') setK(fit); else if (z === 'prev' || z === 'next') step(z === 'next' ? 1 : -1); else zoomAt(z === 'in' ? 1.25 : 0.8);
     });
     stage.addEventListener('wheel', function (e) { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX, e.clientY); }, { passive: false });
     stage.addEventListener('dblclick', function (e) { e.preventDefault(); if (k > fit * 1.05) setK(fit); else zoomAt(2, e.clientX, e.clientY); });
@@ -263,6 +265,7 @@ function consoleEl(label) {
       if (!ov.classList.contains('on')) return;
       var key = e.key;
       if (key === 'Escape') close();
+      else if (stepper && (key === 'ArrowRight' || key === 'ArrowLeft')) step(key === 'ArrowRight' ? 1 : -1);
       else if (key === '+' || key === '=') zoomAt(1.25);
       else if (key === '-' || key === '_') zoomAt(0.8);
       else if (key === '0') setK(fit);
@@ -289,6 +292,24 @@ function consoleEl(label) {
     pct.textContent = Math.round(k / fit * 100) + '%';
   }
   function zoomAt(f, cx, cy) { setK(k * f, cx, cy); }
+  /* a figure that steps (fig.fzStep, e.g. a sequence diagram stepper) keeps stepping in the zoomed view */
+  var stepper = null, stepBox = null;
+  function caption(box, src) {
+    if (stepper) return stepper.text();
+    var cap = box.querySelector('figcaption');
+    return cap ? cap.textContent.trim() : (src.getAttribute('aria-label') || src.getAttribute('alt') || 'Figure');
+  }
+  function paintStep() {
+    ov.querySelector('.fz-n').textContent = stepper.at() + ' / ' + stepper.total;
+    var c = caption(stepBox); ov.querySelector('.fz-cap').textContent = c; ov.querySelector('.fz-cap').title = c;
+  }
+  function step(d) {
+    if (!stepper) return;
+    stepper.go(d);
+    var fresh = media(stepBox).cloneNode(true); fresh.removeAttribute('style'); fresh.classList.add('fz-item');
+    fresh.style.width = item.style.width; fresh.style.height = item.style.height;
+    inner.replaceChildren(fresh); item = fresh; paintStep();
+  }
   function open(box, btn) {
     if (!ov) build();
     var src = media(box); opener = btn;
@@ -303,9 +324,11 @@ function consoleEl(label) {
       item = src.cloneNode(true); item.removeAttribute('loading'); item.className = 'fz-item'; item.removeAttribute('style');
     }
     inner.replaceChildren(item);
+    stepper = box.fzStep || null; stepBox = box; ov.classList.toggle('fz-steps', !!stepper);
     inner.classList.toggle('fz-white', !!box.closest('.uml-out') || box.classList.contains('uml-out'));
-    var cap = box.querySelector('figcaption'), label = cap ? cap.textContent.trim() : (src.getAttribute('aria-label') || src.getAttribute('alt') || 'Figure');
-    ov.querySelector('.fz-cap').textContent = label; ov.setAttribute('aria-label', 'Zoomed figure: ' + label);
+    var label = caption(box, src);
+    ov.querySelector('.fz-cap').textContent = label; ov.querySelector('.fz-cap').title = label; ov.setAttribute('aria-label', 'Zoomed figure: ' + label);
+    if (stepper) paintStep();
     document.documentElement.classList.add('fz-lock');
     ov.classList.add('on');
     measureFit(); k = fit; setK(fit);
