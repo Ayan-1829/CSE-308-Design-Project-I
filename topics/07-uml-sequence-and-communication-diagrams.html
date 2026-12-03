@@ -88,7 +88,7 @@
 <section class="slide " data-title="Combined fragments: par, ref, break" aria-label="Combined fragments: par, ref, break" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Elements</p><h2>Combined fragments: par, ref, break</h2><div class="ngrid "><div class="ncard"><figure class="fig nfig" data-fig="n-frag-par"></figure><h4>par — at the same time</h4><p>The operands run in parallel.</p></div><div class="ncard"><figure class="fig nfig" data-fig="n-frag-ref"></figure><h4>ref — see another diagram</h4><p>Stands for an interaction drawn elsewhere, like calling a function.</p></div><div class="ncard"><figure class="fig nfig" data-fig="n-frag-break"></figure><h4>break — leave</h4><p>If the guard is true, this runs and the rest of the enclosing interaction is skipped.</p></div></div><div class="callout">Use fragments instead of drawing two separate diagrams for success and failure. One <code>alt</code> keeps both paths together.</div>
 </div></section>
-<section class="slide " data-title="The ATM withdrawal as a sequence diagram" aria-label="The ATM withdrawal as a sequence diagram" tabindex="-1"><div style="zoom:0.98;" class="slide-inner">
+<section class="slide " data-title="The ATM withdrawal as a sequence diagram" aria-label="The ATM withdrawal as a sequence diagram" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Concept 8 of 18</p><h2>The ATM withdrawal as a sequence diagram</h2><div data-demo="seq-step"></div>
 </div></section>
 <section class="slide " data-title="From a use case to a sequence diagram" aria-label="From a use case to a sequence diagram" tabindex="-1"><div class="slide-inner">
@@ -106,7 +106,7 @@
 <section class="slide " data-title="Sequence or communication?" aria-label="Sequence or communication?" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Communication diagrams</p><h2>Sequence or communication?</h2><div class="scrollx"><table class="doc"><thead><tr><th></th><th>Sequence diagram</th><th>Communication diagram</th></tr></thead><tbody><tr><td>Shows best</td><td>the order of messages over time</td><td>the structure of links between objects</td></tr><tr><td>Order</td><td>top to bottom — easy to read</td><td>by sequence numbers — harder to follow</td></tr><tr><td>Alternatives and loops</td><td>combined fragments (alt, opt, loop)</td><td>guards and * in labels</td></tr><tr><td>Space</td><td>wide with many objects, long with many messages</td><td>compact</td></tr><tr><td>Use it for</td><td>explaining a scenario step by step</td><td>checking which classes need associations</td></tr></tbody></table></div><div class="callout">Both show the same information and most tools convert one into the other. Your lab asks for both: draw the sequence diagram first, then derive the communication diagram from it.</div>
 </div></section>
-<section class="slide " data-title="Example: enrolling in a USMS course" aria-label="Example: enrolling in a USMS course" tabindex="-1"><div style="zoom:0.94;" class="slide-inner">
+<section class="slide " data-title="Example: enrolling in a USMS course" aria-label="Example: enrolling in a USMS course" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">The USMS example</p><h2>Example: enrolling in a USMS course</h2><figure class="fig" data-fig="usms-seq-enroll"><figcaption>UC-03 Enroll in a course as a sequence diagram: three checks, then an alt fragment for success or rejection.</figcaption></figure><div class="row usms-link"><a class="btn pri" href="../example-sequence.html">Open the example interaction model</a><span class="small muted">Enrollment and online payment, a communication diagram and the message-to-operation table</span></div>
 </div></section>
 <section class="slide " data-title="Easy online tools for drawing these diagrams" aria-label="Easy online tools for drawing these diagrams" tabindex="-1"><div class="slide-inner">
@@ -115,7 +115,7 @@
 <section class="slide " data-title="Drawing tools" aria-label="Drawing tools" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Tools</p><h2>Drawing tools</h2><p>In <b>Visual Paradigm</b> (online or desktop): create a Sequence Diagram, add an Actor and Lifelines from the toolbar, then drag from a lifeline’s resource icon to create a message to another lifeline. Right-click a message to change its type; select several messages and choose <i>Create combined fragment</i> for alt, opt or loop.</p>
 </div></section>
-<section class="slide " data-title="Drawing tools (cont.)" aria-label="Drawing tools (cont.)" tabindex="-1"><div style="zoom:0.91;" class="slide-inner">
+<section class="slide " data-title="Drawing tools (cont.)" aria-label="Drawing tools (cont.)" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Tools</p><h2>Drawing tools (cont.)</h2><p>StarUML, Lucidchart and draw.io work the same way. <b>PlantUML</b> lets you type it, and draws the diagram for you:</p><div class="codeout"><div><div class="co-h">PlantUML source</div><pre class="code plain">@startuml
 actor Customer
 participant &quot;:ATM&quot; as ATM
