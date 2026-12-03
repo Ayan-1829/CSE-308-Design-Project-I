@@ -172,11 +172,12 @@ const D = (() => {
   return { svg, T, line, head, arcPts, edge, rect, circle, ellipse, store, store2, actor, startDot, endDot, umlClass, along, unit, tip };
 })();
 
-/* ---------- hover text for diagram elements marked with D.tip ----------
-   Mouse: rest on an element for 1.5 s. Keyboard: Tab to it and wait. Touch: tap it and wait;
-   tap anywhere else to close. In Bengali mode the text comes from the page's translations. */
+/* ---------- hover text for diagram elements marked with D.tip, and for notation symbols ----------
+   Mouse: rest on an element for 0.8 s. Keyboard: Tab to it and wait. Touch: tap it and wait;
+   tap anywhere else to close. In Bengali mode the text comes from the page's translations.
+   [data-ntip] elements are notation symbols tagged by NOTATION (below): their text says what the symbol means. */
 (function TIPS() {
-  const DELAY = 1500;
+  const DELAY = 800;
   let timer = 0, cur = null, box = null, viaTouch = false;
   const html = (raw) => (window.I18N && window.I18N.tip ? window.I18N.tip(raw) : null);
   function bubble() {
@@ -185,8 +186,9 @@ const D = (() => {
   }
   function show(el) {
     if (!el.isConnected) return;
-    const b = bubble(), raw = el.getAttribute('data-tip'), h = html(raw);
-    if (h != null) b.innerHTML = h; else b.textContent = raw;
+    const b = bubble(), raw = el.getAttribute('data-tip');
+    if (raw == null) b.innerHTML = window.NOTATION ? NOTATION.html(el.getAttribute('data-ntip')) : '';
+    else { const h = html(raw); if (h != null) b.innerHTML = h; else b.textContent = raw; }
     b.lang = document.documentElement.getAttribute('data-lang') === 'bn' ? 'bn' : 'en';
     b.classList.remove('below'); b.style.left = '0px'; b.style.top = '0px'; b.classList.add('on');
     const r = el.getBoundingClientRect(), bw = b.offsetWidth, bh = b.offsetHeight;
@@ -209,7 +211,8 @@ const D = (() => {
     timer = setTimeout(() => { if (cur === el) show(el); }, DELAY);
   }
   document.addEventListener('pointerover', (e) => {
-    const el = e.target.closest && e.target.closest('[data-tip]');
+    if (window.NOTATION && e.target.closest) NOTATION.prepare(e.target.closest('svg.dg'));
+    const el = e.target.closest && e.target.closest('[data-tip], [data-ntip]');
     if (el) arm(el, e.pointerType === 'touch');
   });
   document.addEventListener('pointerout', (e) => {
@@ -223,6 +226,348 @@ const D = (() => {
   addEventListener('scroll', hide, true);
   addEventListener('resize', hide);
   addEventListener('hashchange', hide);
+})();
+
+/* ---------- NOTATION: hover over a symbol in a DFD, UML, ER or C4 diagram to see what that notation means ----------
+   Figures are plain SVG made by the helpers above, so the symbols are recognised from their shapes the first time the
+   pointer enters a diagram (prepare): which kind of diagram it is comes from the figure's id (figure[data-fig]) or,
+   for diagrams drawn by demos, from what is in it. Elements that already have their own D.tip text keep it.
+   The meaning of each symbol is in N below, in English and Bengali. */
+window.NOTATION = (() => {
+  /* key: [name, meaning, Bengali name, Bengali meaning] */
+  const N = {
+    'dfd-process': ['Process', 'Turns incoming data into outgoing data. It has a number (1.0, 2.1 …) and a verb-phrase name, and needs at least one input and one output flow.',
+      'প্রসেস (Process)', 'আসা ডেটাকে বদলে বেরিয়ে যাওয়া ডেটা তৈরি করে। এর একটি নম্বর (1.0, 2.1 …) আর একটি ক্রিয়াবাচক নাম থাকে; অন্তত একটি ইনপুট ও একটি আউটপুট flow লাগে।'],
+    'dfd-system': ['Process 0: the whole system', 'In a context diagram (level 0) the whole system is drawn as one process, numbered 0. Its inside is opened up in the level 1 DFD.',
+      'প্রসেস 0: পুরো সিস্টেম', 'Context diagram-এ (level 0) পুরো সিস্টেমকে 0 নম্বরের একটি প্রসেস হিসেবে আঁকা হয়। এর ভেতরটা খোলা হয় level 1 DFD-তে।'],
+    'dfd-entity': ['External entity', 'A person, organisation or other system outside the system boundary that sends data in (source) or receives data out (sink).',
+      'বাহ্যিক সত্তা (External entity)', 'সিস্টেমের সীমানার বাইরের কোনো ব্যক্তি, প্রতিষ্ঠান বা অন্য সিস্টেম, যে ডেটা পাঠায় (source) বা ডেটা গ্রহণ করে (sink)।'],
+    'dfd-store': ['Data store', 'Data kept for later use, such as a file or a database table, with an id like D1. Data only enters or leaves it through a process.',
+      'ডেটা স্টোর (Data store)', 'পরে ব্যবহারের জন্য রাখা ডেটা, যেমন ফাইল বা ডেটাবেস টেবিল; D1-এর মতো একটি id থাকে। ডেটা শুধু কোনো প্রসেসের মাধ্যমে এতে ঢোকে বা বের হয়।'],
+    'dfd-flow': ['Data flow', 'Data moving in the direction of the arrow, labelled with a noun that names the data. At least one end of every flow is a process.',
+      'ডেটা ফ্লো (Data flow)', 'তীরের দিকে চলা ডেটা; ডেটার নাম একটি বিশেষ্য দিয়ে লেখা হয়। প্রতিটি flow-এর অন্তত এক প্রান্তে একটি প্রসেস থাকে।'],
+
+    'uc-actor': ['Actor', 'A role, a kind of user or another system, outside the system that uses it. Drawn outside the system boundary.',
+      'অ্যাক্টর (Actor)', 'সিস্টেমের বাইরের একটি ভূমিকা (এক ধরনের ব্যবহারকারী বা অন্য সিস্টেম) যে সিস্টেমটি ব্যবহার করে। সিস্টেম সীমানার বাইরে আঁকা হয়।'],
+    'uc-usecase': ['Use case', 'A goal an actor reaches with the system, named verb + noun (for example “Withdraw cash”).',
+      'ইউজ কেস (Use case)', 'সিস্টেম ব্যবহার করে অ্যাক্টর যে লক্ষ্য অর্জন করে; নাম হয় ক্রিয়া + বিশেষ্য (যেমন “Withdraw cash”)।'],
+    'uc-boundary': ['System boundary', 'The rectangle around the use cases, named after the system: what is inside is built; the actors stay outside.',
+      'সিস্টেম সীমানা (System boundary)', 'ইউজ কেসগুলোর চারপাশের আয়তক্ষেত্র, সিস্টেমের নামে: ভেতরের সবকিছু তৈরি করা হবে; অ্যাক্টররা থাকে বাইরে।'],
+    'uc-assoc': ['Association', 'A plain line: this actor takes part in this use case.',
+      'অ্যাসোসিয়েশন (Association)', 'একটি সাধারণ রেখা: এই অ্যাক্টর এই ইউজ কেসে অংশ নেয়।'],
+    'uc-gen': ['Generalization', 'Solid line with a hollow triangle pointing at the general one: the child is a kind of the parent and inherits its use cases.',
+      'জেনারেলাইজেশন (Generalization)', 'সাধারণটির দিকে ফাঁপা ত্রিভুজসহ রেখা: সন্তানটি অভিভাবকেরই এক রকম, আর তার ইউজ কেসগুলো উত্তরাধিকারে পায়।'],
+    'uc-include': ['«include»', 'Dashed arrow from the base use case to the included one: the included steps ALWAYS run as part of the base.',
+      '«include»', 'বেস ইউজ কেস থেকে অন্তর্ভুক্ত ইউজ কেসের দিকে ড্যাশ তীর: অন্তর্ভুক্ত ধাপগুলো সবসময় বেসের অংশ হিসেবে চলে।'],
+    'uc-extend': ['«extend»', 'Dashed arrow from the extension to the base use case: the extension adds behaviour only SOMETIMES, when its condition holds.',
+      '«extend»', 'এক্সটেনশন থেকে বেস ইউজ কেসের দিকে ড্যাশ তীর: শর্ত পূরণ হলে তবেই, মাঝে মাঝে, এক্সটেনশন নতুন আচরণ যোগ করে।'],
+
+    'seq-actor': ['Actor', 'A person or outside system taking part in the interaction. It has a lifeline like any object.',
+      'অ্যাক্টর (Actor)', 'ইন্টারঅ্যাকশনে অংশ নেওয়া একজন ব্যক্তি বা বাইরের সিস্টেম। যেকোনো অবজেক্টের মতো এরও lifeline থাকে।'],
+    'seq-object': ['Participant (object)', 'An object taking part, written name : Class and underlined (“:ATM” is an unnamed ATM object).',
+      'অংশগ্রহণকারী অবজেক্ট', 'অংশ নেওয়া একটি অবজেক্ট, লেখা হয় name : Class, নিচে দাগ দিয়ে (“:ATM” মানে নামহীন একটি ATM অবজেক্ট)।'],
+    'seq-life': ['Lifeline', 'The dashed vertical line under a participant: its life during the interaction. Time runs downwards.',
+      'লাইফলাইন (Lifeline)', 'অংশগ্রহণকারীর নিচের খাড়া ড্যাশ রেখা: ইন্টারঅ্যাকশনের সময় তার জীবনকাল। সময় ওপর থেকে নিচে চলে।'],
+    'seq-act': ['Activation bar', 'The thin rectangle on a lifeline: the participant is busy carrying out an operation (or waiting for one it called).',
+      'অ্যাক্টিভেশন বার (Activation bar)', 'লাইফলাইনের ওপর সরু আয়তক্ষেত্র: অংশগ্রহণকারী একটি অপারেশন চালাতে ব্যস্ত (বা যাকে ডেকেছে তার অপেক্ষায়)।'],
+    'seq-sync': ['Synchronous message', 'Solid line with a filled arrowhead: a call; the sender waits until the receiver has finished.',
+      'সিনক্রোনাস মেসেজ', 'ভরাট তীরমাথাসহ টানা রেখা: একটি কল; গ্রাহক কাজ শেষ না করা পর্যন্ত প্রেরক অপেক্ষা করে।'],
+    'seq-reply': ['Reply (return) message', 'Dashed line with an open arrowhead: the result going back to the caller.',
+      'রিপ্লাই (রিটার্ন) মেসেজ', 'খোলা তীরমাথাসহ ড্যাশ রেখা: ফলাফল যে ডেকেছিল তার কাছে ফিরে যাচ্ছে।'],
+    'seq-async': ['Asynchronous message', 'Solid line with an open arrowhead: the sender carries on without waiting for an answer.',
+      'অ্যাসিনক্রোনাস মেসেজ', 'খোলা তীরমাথাসহ টানা রেখা: উত্তরের অপেক্ষা না করে প্রেরক কাজ চালিয়ে যায়।'],
+    'seq-self': ['Self message', 'An arrow that loops back to the same lifeline: the object calls one of its own operations.',
+      'সেলফ মেসেজ', 'একই লাইফলাইনে ফিরে আসা তীর: অবজেক্টটি নিজেরই একটি অপারেশন ডাকে।'],
+    'seq-create': ['Create message', 'Dashed arrow (often labelled «create») that ends at the new object’s box: its lifeline starts at that point.',
+      'ক্রিয়েট মেসেজ', 'নতুন অবজেক্টের বাক্সে গিয়ে শেষ হওয়া ড্যাশ তীর (প্রায়ই «create» লেখা): সেখান থেকেই তার লাইফলাইন শুরু।'],
+    'seq-destroy': ['Destroy', 'A message marked «destroy», and the X that ends a lifeline: the object is deleted there.',
+      'ডেস্ট্রয় (Destroy)', '«destroy» চিহ্নিত মেসেজ, আর লাইফলাইনের শেষে X: অবজেক্টটি সেখানে মুছে ফেলা হয়।'],
+    'seq-found': ['Found message', 'Starts at a filled dot: the sender is unknown or outside the diagram.',
+      'ফাউন্ড মেসেজ', 'একটি ভরাট বিন্দু থেকে শুরু: প্রেরক অজানা বা চিত্রের বাইরে।'],
+    'seq-lost': ['Lost message', 'Ends at a filled dot: the message never reaches a known receiver.',
+      'লস্ট মেসেজ', 'একটি ভরাট বিন্দুতে শেষ: মেসেজটি কোনো জানা গ্রাহকের কাছে পৌঁছায় না।'],
+    'seq-note': ['Note', 'A comment in a box with a folded corner, joined by a dashed line to what it explains. It does not change the behaviour.',
+      'নোট (Note)', 'ভাঁজ করা কোণের বাক্সে একটি মন্তব্য, যা ব্যাখ্যা করে তার সাথে ড্যাশ রেখায় যুক্ত। এটি আচরণ বদলায় না।'],
+    'seq-guard': ['Guard', 'A condition in square brackets: this part runs only while the condition is true.',
+      'গার্ড (Guard)', 'বর্গবন্ধনীর ভেতরে একটি শর্ত: শর্তটি সত্য হলে তবেই এই অংশ চলে।'],
+    'frag-alt': ['alt fragment', 'Alternatives (if / else): the operands are split by a dashed line and exactly one runs, the first whose guard is true.',
+      'alt ফ্র্যাগমেন্ট', 'বিকল্প (if / else): অংশগুলো ড্যাশ রেখায় ভাগ করা, আর ঠিক একটি চলে: প্রথম যেটির গার্ড সত্য।'],
+    'frag-opt': ['opt fragment', 'Optional (if without else): the contents run only when the guard is true.',
+      'opt ফ্র্যাগমেন্ট', 'ঐচ্ছিক (else ছাড়া if): গার্ড সত্য হলে তবেই ভেতরের অংশ চলে।'],
+    'frag-loop': ['loop fragment', 'Repeats its contents while the guard is true, or once for each item.',
+      'loop ফ্র্যাগমেন্ট', 'গার্ড সত্য থাকা পর্যন্ত, বা প্রতিটি আইটেমের জন্য একবার করে, ভেতরের অংশ বারবার চলে।'],
+    'frag-par': ['par fragment', 'Parallel: the operands run at the same time, in any interleaving.',
+      'par ফ্র্যাগমেন্ট', 'সমান্তরাল: অংশগুলো একই সময়ে, যেকোনো ক্রম মিশিয়ে চলে।'],
+    'frag-ref': ['ref fragment', 'Refers to an interaction drawn in another diagram, so it is not repeated here.',
+      'ref ফ্র্যাগমেন্ট', 'অন্য একটি চিত্রে আঁকা ইন্টারঅ্যাকশনকে নির্দেশ করে, তাই এখানে আবার আঁকা হয় না।'],
+    'frag-break': ['break fragment', 'If the guard is true its contents run and the rest of the enclosing interaction is skipped.',
+      'break ফ্র্যাগমেন্ট', 'গার্ড সত্য হলে ভেতরের অংশ চলে আর বাইরের ইন্টারঅ্যাকশনের বাকিটা বাদ যায়।'],
+    'frag': ['Combined fragment', 'A box with an operator in its corner tab (alt, opt, loop …) that controls how the messages inside run.',
+      'কম্বাইন্ড ফ্র্যাগমেন্ট', 'কোণের ট্যাবে একটি অপারেটরসহ (alt, opt, loop …) বাক্স, যা ঠিক করে ভেতরের মেসেজগুলো কীভাবে চলবে।'],
+
+    'com-object': ['Object', 'A participant, written name : Class and underlined. Where it sits on the page does not show time.',
+      'অবজেক্ট (Object)', 'একজন অংশগ্রহণকারী, লেখা হয় name : Class, নিচে দাগ দিয়ে। পৃষ্ঠায় এর অবস্থান সময় বোঝায় না।'],
+    'com-actor': ['Actor', 'A person or outside system that starts the interaction.',
+      'অ্যাক্টর (Actor)', 'যে ব্যক্তি বা বাইরের সিস্টেম ইন্টারঅ্যাকশন শুরু করে।'],
+    'com-link': ['Link', 'A plain line between two objects: they know each other, so messages can travel along it.',
+      'লিংক (Link)', 'দুটি অবজেক্টের মধ্যে সাধারণ রেখা: তারা পরস্পরকে চেনে, তাই এর ওপর দিয়ে মেসেজ যেতে পারে।'],
+    'com-msg': ['Message', 'A small arrow beside a link with a sequence number: 1, 2 … give the order (1.1 happens inside 1), [guard] runs only when true, * repeats.',
+      'মেসেজ (Message)', 'লিংকের পাশে ক্রমিক নম্বরসহ ছোট তীর: 1, 2 … ক্রম বোঝায় (1.1 ঘটে 1-এর ভেতরে), [guard] সত্য হলে তবেই চলে, * পুনরাবৃত্তি বোঝায়।'],
+
+    'cls-class': ['Class', 'Three compartments: name, attributes, operations. Visibility: + public, − private, # protected, ~ package.',
+      'ক্লাস (Class)', 'তিনটি ঘর: নাম, অ্যাট্রিবিউট, অপারেশন। দৃশ্যমানতা: + public, − private, # protected, ~ package।'],
+    'cls-abstract': ['Abstract class', 'The name is in italics: it cannot be instantiated; subclasses fill in its abstract (italic) operations.',
+      'অ্যাবস্ট্রাক্ট ক্লাস', 'নাম তির্যক অক্ষরে: এর অবজেক্ট তৈরি করা যায় না; সাবক্লাসগুলো এর অ্যাবস্ট্রাক্ট (তির্যক) অপারেশন পূরণ করে।'],
+    'cls-interface': ['Interface', 'Marked «interface»: a list of operations without code. Classes that realize it must implement them.',
+      'ইন্টারফেস (Interface)', '«interface» চিহ্নিত: কোড ছাড়া অপারেশনের তালিকা। যে ক্লাস একে realize করে তাকে সেগুলো লিখতে হয়।'],
+    'cls-assoc': ['Association', 'A plain line: a lasting link between objects of the two classes (often with a name and multiplicities).',
+      'অ্যাসোসিয়েশন (Association)', 'সাধারণ রেখা: দুই ক্লাসের অবজেক্টের মধ্যে স্থায়ী সম্পর্ক (প্রায়ই নাম ও multiplicity সহ)।'],
+    'cls-dassoc': ['Directed association', 'A line with an open arrowhead: only the class at the tail knows about the class at the arrow.',
+      'ডিরেক্টেড অ্যাসোসিয়েশন', 'খোলা তীরমাথাসহ রেখা: শুধু লেজের দিকের ক্লাসটি তীরের দিকের ক্লাসকে চেনে।'],
+    'cls-gen': ['Generalization (inheritance)', 'Solid line with a hollow triangle at the parent: the subclass “is a” kind of the superclass.',
+      'জেনারেলাইজেশন (ইনহেরিট্যান্স)', 'অভিভাবকের দিকে ফাঁপা ত্রিভুজসহ টানা রেখা: সাবক্লাসটি সুপারক্লাসেরই এক রকম (“is a”)।'],
+    'cls-real': ['Realization', 'Dashed line with a hollow triangle at the interface: the class implements that interface.',
+      'রিয়েলাইজেশন (Realization)', 'ইন্টারফেসের দিকে ফাঁপা ত্রিভুজসহ ড্যাশ রেখা: ক্লাসটি সেই ইন্টারফেস ইমপ্লিমেন্ট করে।'],
+    'cls-comp': ['Composition', 'Filled diamond at the whole: strong ownership; the parts are created and destroyed with the whole.',
+      'কম্পোজিশন (Composition)', 'সম্পূর্ণের দিকে ভরাট হীরা: শক্ত মালিকানা; অংশগুলো সম্পূর্ণের সাথেই তৈরি হয় ও মুছে যায়।'],
+    'cls-agg': ['Aggregation', 'Hollow diamond at the whole: a whole–part link where the parts can also exist on their own.',
+      'অ্যাগ্রিগেশন (Aggregation)', 'সম্পূর্ণের দিকে ফাঁপা হীরা: সম্পূর্ণ–অংশ সম্পর্ক, যেখানে অংশগুলো আলাদাভাবেও থাকতে পারে।'],
+    'cls-dep': ['Dependency', 'Dashed line with an open arrowhead: one class uses the other for a while (a parameter or local variable).',
+      'ডিপেনডেন্সি (Dependency)', 'খোলা তীরমাথাসহ ড্যাশ রেখা: একটি ক্লাস অন্যটিকে কিছু সময়ের জন্য ব্যবহার করে (প্যারামিটার বা লোকাল ভেরিয়েবল)।'],
+    'cls-mult': ['Multiplicity', 'How many objects take part at that end: 1 exactly one, 0..1 optional, * or 0..* any number, 1..* at least one.',
+      'মাল্টিপ্লিসিটি (Multiplicity)', 'ওই প্রান্তে কতগুলো অবজেক্ট থাকে: 1 ঠিক একটি, 0..1 ঐচ্ছিক, * বা 0..* যেকোনো সংখ্যা, 1..* অন্তত একটি।'],
+
+    'st-initial': ['Initial state', 'The filled dot where the object’s life (or the session) starts.',
+      'প্রাথমিক অবস্থা (Initial state)', 'ভরাট বিন্দু, যেখান থেকে অবজেক্টের জীবন (বা সেশন) শুরু হয়।'],
+    'st-final': ['Final state', 'The bull’s-eye where the object’s life (or the session) ends.',
+      'চূড়ান্ত অবস্থা (Final state)', 'বুলস-আই চিহ্ন, যেখানে অবজেক্টের জীবন (বা সেশন) শেষ হয়।'],
+    'st-state': ['State', 'A rounded box: a situation the object stays in while it waits or does something.',
+      'অবস্থা (State)', 'গোল কোণের বাক্স: এমন একটি অবস্থা যেখানে অবজেক্ট অপেক্ষা করে বা কিছু করে।'],
+    'st-trans': ['Transition', 'An arrow from one state to the next, labelled with the event (and [guard]) that causes the change.',
+      'ট্রানজিশন (Transition)', 'এক অবস্থা থেকে পরের অবস্থায় তীর; যে ঘটনা (আর [guard]) পরিবর্তন ঘটায় তা লেখা থাকে।'],
+
+    'erd-entity': ['Entity (table)', 'Something the system stores data about; it becomes a table. The header is its name, the rows are its attributes (columns).',
+      'এনটিটি (টেবিল)', 'যার সম্পর্কে সিস্টেম ডেটা রাখে; এটি একটি টেবিল হয়। ওপরের অংশে নাম, নিচের সারিগুলো তার অ্যাট্রিবিউট (কলাম)।'],
+    'erd-pk': ['Primary key (PK)', 'The attribute that identifies each row uniquely; it is never empty.',
+      'প্রাইমারি কি (PK)', 'যে অ্যাট্রিবিউট প্রতিটি সারিকে আলাদাভাবে চিহ্নিত করে; এটি কখনো খালি থাকে না।'],
+    'erd-fk': ['Foreign key (FK)', 'An attribute that holds the primary key of a row in another table: this is how the relationship is stored.',
+      'ফরেন কি (FK)', 'যে অ্যাট্রিবিউট অন্য টেবিলের কোনো সারির প্রাইমারি কি রাখে: সম্পর্কটি এভাবেই সংরক্ষিত হয়।'],
+    'erd-rel': ['Relationship', 'A line between two entities; the marks at its ends (its cardinality) say how many rows on each side can be linked.',
+      'রিলেশনশিপ (Relationship)', 'দুটি এনটিটির মধ্যে রেখা; প্রান্তের চিহ্ন (cardinality) বলে প্রতিটি পাশে কতগুলো সারি যুক্ত হতে পারে।'],
+    'erd-crow': ['Crow’s foot', 'The three-pronged end means “many”: many rows of this entity can link to one row at the other end.',
+      'ক্রো’স ফুট (Crow’s foot)', 'তিন-শাখার প্রান্ত মানে “অনেক”: এই এনটিটির অনেক সারি অন্য প্রান্তের একটি সারির সাথে যুক্ত হতে পারে।'],
+    'erd-card': ['Cardinality', 'How many rows on each side take part: 1 : 1, 1 : 0..1 (optional), 1 : many.',
+      'কার্ডিনালিটি (Cardinality)', 'প্রতিটি পাশে কতগুলো সারি অংশ নেয়: 1 : 1, 1 : 0..1 (ঐচ্ছিক), 1 : many।'],
+
+    'c4-person': ['Person', 'A human user of the system (C4 notation).',
+      'পারসন (Person)', 'সিস্টেমের একজন মানুষ ব্যবহারকারী (C4 নোটেশন)।'],
+    'c4-system': ['Software system', 'The system being built, shown as one box at the context level, with its name, [software system] and a short description.',
+      'সফটওয়্যার সিস্টেম', 'যে সিস্টেম তৈরি হচ্ছে; context স্তরে একটি বাক্স, নাম, [software system] আর ছোট বিবরণসহ।'],
+    'c4-external': ['External system', 'Another system the software talks to but the team does not build (for example an SMS provider).',
+      'বাহ্যিক সিস্টেম', 'অন্য একটি সিস্টেম, যার সাথে সফটওয়্যারটি কথা বলে কিন্তু দলটি তা তৈরি করে না (যেমন SMS provider)।'],
+    'c4-container': ['Container', 'A separately running or deployed part (web app, API, database, worker), with its technology in [brackets].',
+      'কন্টেইনার (Container)', 'আলাদাভাবে চলা বা ডিপ্লয় হওয়া একটি অংশ (web app, API, database, worker), বন্ধনীর [ ] ভেতরে তার প্রযুক্তি।'],
+    'c4-component': ['Component', 'A group of related code inside one container (here a Django app) with a clear job.',
+      'কম্পোনেন্ট (Component)', 'একটি কন্টেইনারের ভেতরে সম্পর্কিত কোডের একটি দল (এখানে একটি Django app), যার নির্দিষ্ট কাজ আছে।'],
+    'c4-boundary': ['Boundary', 'The dashed box: everything inside belongs to the named system or container.',
+      'সীমানা (Boundary)', 'ড্যাশ বাক্স: ভেতরের সবকিছু নাম দেওয়া সিস্টেম বা কন্টেইনারের অংশ।'],
+    'c4-rel': ['Relationship', 'An arrow from the one that uses to the one that is used, labelled with what for (and the protocol, such as JSON/HTTPS).',
+      'রিলেশনশিপ (Relationship)', 'যে ব্যবহার করে তার থেকে যাকে ব্যবহার করা হয় তার দিকে তীর; কী কাজে (আর প্রোটোকল, যেমন JSON/HTTPS) তা লেখা থাকে।']
+  };
+
+  /* which kind of diagram a figure id is */
+  const KIND = [
+    [/^(dfd-|cc-dfd|usms-dfd|usms-context$)/, 'dfd'], [/^(uc-|cc-uc$|usms-uc$)/, 'uc'],
+    [/^(seq-|n-seq-|n-frag-|cc-seq$|usms-seq)/, 'seq'], [/^(comm-|n-com-|cc-comm$|usms-comm$)/, 'comm'],
+    [/^(class-|multiplicity$|telephone$|gen-abstract$|realization$|code-house-dept$|atm-class$|cc-class$|usms-class)/, 'class'],
+    [/^atm-states$/, 'state'], [/^erd$/, 'erd'], [/^c4-/, 'c4']
+  ];
+  function kindOf(svg) {
+    const f = svg.closest('figure[data-fig]'), id = f ? f.getAttribute('data-fig') : '';
+    if (id) { for (const [re, k] of KIND) if (re.test(id)) return k; return ''; }
+    /* a diagram drawn by a demo (no figure id): recognise it from its contents */
+    if (svg.querySelector('.dg-life')) return 'seq';
+    if (svg.querySelector('.dg-class')) return 'class';
+    if (svg.querySelector('.dg-actor') && svg.querySelector('.dg-node ellipse')) return 'uc';
+    if (svg.querySelector('.dg-u') && svg.querySelector('.dg-msg')) return 'comm';
+    if ([...svg.querySelectorAll('.dg-node > text')].some((t) => /^\d+(\.\d+)*$/.test((t.firstChild && t.firstChild.textContent || '').trim()))) return 'dfd';
+    return '';
+  }
+
+  const txt = (el) => (el && el.textContent || '').replace(/\s+/g, ' ').trim();
+  const pts = (p) => (p.getAttribute('points') || '').trim().split(/\s+/).length;
+  /* a short invisible copy of a thin line, so it is easy to rest the pointer on */
+  function hit(g) {
+    g.querySelectorAll(':scope > path.dg-ln, :scope > .dg-edge > path.dg-ln').forEach((p) => {
+      if (p.classList.contains('dg-head')) return;
+      const h = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      h.setAttribute('d', p.getAttribute('d')); h.setAttribute('class', 'dg-hit');
+      p.after(h);
+    });
+  }
+  function tag(el, key) {
+    if (!el || !N[key] || el.hasAttribute('data-ntip') || el.closest('[data-tip]') || el.querySelector('[data-tip]')) return;
+    el.setAttribute('data-ntip', key);
+    if (el.matches('.dg-edge, .dg-msg, g')) hit(el);
+  }
+  /* a lone path (lifeline, X …) is wrapped in a group so it can get a hit area */
+  function tagPath(p, key) {
+    if (p.closest('[data-ntip]') || p.closest('[data-tip]')) return;
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    p.before(g); g.append(p); tag(g, key);
+  }
+  /* the arrowheads of an edge, and its label (its own text, or the text drawn right after it) */
+  function edgeInfo(g) {
+    const head = { tri: 0, dia: 0, odia: 0, arrow: 0, open: 0, dot: 0, x: 0 };
+    g.querySelectorAll(':scope > polygon, :scope > polyline, :scope > circle, :scope > path.dg-bold').forEach((h) => {
+      if (h.tagName === 'polyline') head.open++;
+      else if (h.tagName === 'circle') head.dot++;
+      else if (h.tagName === 'path') head.x++;
+      else if (h.classList.contains('dg-hollow')) head[pts(h) > 3 ? 'odia' : 'tri']++;
+      else head[pts(h) > 3 ? 'dia' : 'arrow']++;
+    });
+    const main = g.querySelector(':scope > path.dg-ln');
+    const dash = !!(main && main.classList.contains('dg-dash'));
+    let label = txt(g.querySelector(':scope > text'));
+    const nx = (g.closest('.dg-msg') || g).nextElementSibling;
+    if (!label && nx && nx.tagName === 'text') label = txt(nx);
+    const bends = main ? (main.getAttribute('d').match(/L/g) || []).length : 0;
+    return { head, dash, label, bends };
+  }
+  const isX = (p) => /^M\s*[\d.]+\s+[\d.]+\s*L\s*[\d.]+\s+[\d.]+\s*M/.test(p.getAttribute('d') || '');
+  const isNote = (g) => { const p = g.querySelector(':scope > path.dg-box'); return !!(p && /L/.test(p.getAttribute('d') || '') && g.querySelector(':scope > path.dg-thin')); };
+  const own = (svg, sel) => [...svg.querySelectorAll(sel)];
+
+  const RULES = {
+    dfd(svg) {
+      own(svg, '.dg-node').forEach((n) => {
+        if (n.querySelector(':scope > rect.dg-fillonly')) return tag(n, 'dfd-store');
+        if (n.querySelector(':scope > circle')) return tag(n, /^0$/.test(txt(n.querySelector('tspan'))) ? 'dfd-system' : 'dfd-process');
+        const r = n.querySelector(':scope > rect');
+        if (r) tag(n, +(r.getAttribute('rx') || 0) >= 8 ? 'dfd-process' : 'dfd-entity');
+      });
+      own(svg, ':scope > rect.dg-box').forEach((r) => { if (+(r.getAttribute('rx') || 0) >= 8) tag(r, 'dfd-process'); });   /* Gane & Sarson process drawn by hand */
+      own(svg, '.dg-edge').forEach((g) => { if (edgeInfo(g).head.arrow) tag(g, 'dfd-flow'); });
+    },
+    uc(svg) {
+      own(svg, '.dg-actor').forEach((a) => tag(a, 'uc-actor'));
+      own(svg, '.dg-node').forEach((n) => {
+        if (n.querySelector(':scope > ellipse')) tag(n, 'uc-usecase');
+        else if (n.querySelector(':scope > rect.dg-fill3')) tag(n, 'uc-boundary');
+      });
+      own(svg, '.dg-edge').forEach((g) => {
+        const e = edgeInfo(g);
+        tag(g, /include/.test(e.label) ? 'uc-include' : /extend/.test(e.label) ? 'uc-extend' : e.head.tri ? 'uc-gen' : 'uc-assoc');
+      });
+    },
+    seq(svg) {
+      /* each fragment is two groups: its box (drawn first) and its tab with the operator and guards (drawn last) */
+      const fr = own(svg, '.dg-frag'), boxes = fr.filter((f) => !f.querySelector('text')), tabs = fr.filter((f) => f.querySelector('text'));
+      tabs.forEach((f, i) => {
+        const op = txt(f.querySelector(':scope > text')), key = N['frag-' + op] ? 'frag-' + op : 'frag';
+        f.querySelectorAll('text.dg-guard').forEach((t) => { if (txt(t)) tag(t, 'seq-guard'); });
+        tag(f, key); if (boxes[i]) tag(boxes[i], key);
+      });
+      own(svg, '.dg-msg').forEach((g) => {
+        const edge = g.querySelector('.dg-edge'); if (!edge) return;
+        const e = edgeInfo(edge), lbl = txt(g) || e.label;
+        tag(g, e.head.x || /destroy/.test(lbl) ? 'seq-destroy' : e.head.dot ? 'seq-found' : g.querySelector(':scope > circle.dg-solid') ? 'seq-lost'
+          : e.bends >= 3 ? 'seq-self' : /create/.test(lbl) ? 'seq-create' : e.head.open && e.dash ? 'seq-reply' : e.head.open ? 'seq-async' : 'seq-sync');
+      });
+      /* messages drawn by hand on the notation cards */
+      own(svg, ':scope > .dg-edge').forEach((g) => {
+        const e = edgeInfo(g);
+        if (e.head.arrow || e.head.open) tag(g, /destroy/.test(e.label) ? 'seq-destroy' : /create/.test(e.label) ? 'seq-create' : e.head.open && e.dash ? 'seq-reply' : e.head.open ? 'seq-async' : 'seq-sync');
+      });
+      own(svg, '.dg-actor').forEach((a) => tag(a, 'seq-actor'));
+      own(svg, '.dg-node').forEach((n) => {
+        if (n.querySelector('text.dg-u')) tag(n, 'seq-object');
+        else if (n.querySelector(':scope > rect.dg-fill2')) tag(n, 'seq-note');
+      });
+      own(svg, 'g').forEach((g) => { if (isNote(g)) tag(g, 'seq-note'); });
+      own(svg, 'rect.dg-act').forEach((r) => tag(r, 'seq-act'));
+      own(svg, 'path.dg-life').forEach((p) => tagPath(p, 'seq-life'));
+      own(svg, ':scope > path.dg-strong').forEach((p) => { if (isX(p)) tagPath(p, 'seq-destroy'); });
+      /* a ref fragment drawn by hand: box, tab and the "ref" label */
+      own(svg, ':scope > path.dg-fragtab').forEach((t) => {
+        let n = t.nextElementSibling, isRef = false;
+        for (let i = 0; n && i < 3; i++, n = n.nextElementSibling) if (n.tagName === 'text' && txt(n) === 'ref') isRef = true;
+        if (!isRef || t.closest('[data-ntip]')) return;
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), box = t.previousElementSibling;
+        (box && box.tagName === 'rect' ? box : t).before(g);
+        const parts = [box && box.tagName === 'rect' ? box : null, t]; let m = t.nextElementSibling;
+        for (let i = 0; m && i < 3; i++) { const nx = m.nextElementSibling; parts.push(m); m = nx; }
+        parts.forEach((x) => x && g.append(x)); tag(g, 'frag-ref');
+      });
+    },
+    comm(svg) {
+      own(svg, '.dg-actor').forEach((a) => tag(a, 'com-actor'));
+      own(svg, '.dg-node').forEach((n) => { if (n.querySelector('text.dg-u')) tag(n, 'com-object'); });
+      own(svg, '.dg-msg').forEach((g) => tag(g, 'com-msg'));
+      own(svg, 'text.dg-mlbl').forEach((t) => tag(t, 'com-msg'));
+      own(svg, '.dg-edge').forEach((g) => { if (!g.closest('.dg-msg')) { const e = edgeInfo(g); tag(g, e.head.arrow || e.head.open ? 'com-msg' : 'com-link'); } });
+      own(svg, ':scope > path.dg-ln').forEach((p) => tagPath(p, 'com-link'));   /* a self link drawn by hand */
+    },
+    class(svg) {
+      own(svg, '.dg-class').forEach((c) => tag(c, /«interface»/.test(txt(c)) ? 'cls-interface' : c.querySelector('text.dg-i:not(.dg-m)') ? 'cls-abstract' : 'cls-class'));
+      own(svg, '.dg-node').forEach((n) => { if (!n.closest('.dg-class')) tag(n, /«interface»/.test(txt(n)) ? 'cls-interface' : 'cls-class'); });
+      const edges = own(svg, '.dg-edge'), dOf = (g) => { const m = g.querySelector(':scope > path.dg-ln'); return m ? m.getAttribute('d') || '' : ''; };
+      edges.forEach((g) => {
+        const e = edgeInfo(g), h = e.head, main = g.querySelector(':scope > path.dg-ln');
+        const plain = !(h.tri || h.dia || h.odia || h.open || h.arrow);
+        if (plain && main && main.classList.contains('dg-acc')) return;   /* a pointer to a label (“class name”, “attributes” …), not a relationship */
+        if (plain) {   /* the second branch of a generalization / realization tree joins the first one's line */
+          const end = (dOf(g).match(/([\d.]+ [\d.]+)\s*$/) || [])[1];
+          const tree = end && edges.find((o) => o !== g && edgeInfo(o).head.tri && dOf(o).indexOf('L' + end) >= 0);
+          if (tree) return tag(g, edgeInfo(tree).dash ? 'cls-real' : 'cls-gen');
+        }
+        tag(g, h.tri ? (e.dash ? 'cls-real' : 'cls-gen') : h.dia ? 'cls-comp' : h.odia ? 'cls-agg' : (h.open || h.arrow) ? (e.dash ? 'cls-dep' : 'cls-dassoc') : 'cls-assoc');
+      });
+      own(svg, 'text').forEach((t) => { if (!t.closest('.dg-class, .dg-node, [data-ntip]') && /^(\d+|\*|\d+\.\.(\d+|\*))$/.test(txt(t))) tag(t, 'cls-mult'); });
+    },
+    state(svg) {
+      own(svg, ':scope > circle.dg-solid').forEach((c) => tag(c, 'st-initial'));
+      own(svg, ':scope > g').forEach((g) => { if (g.querySelectorAll(':scope > circle').length === 2 && !g.classList.length) tag(g, 'st-final'); });
+      own(svg, '.dg-node').forEach((n) => tag(n, 'st-state'));
+      own(svg, '.dg-edge').forEach((g) => tag(g, 'st-trans'));
+    },
+    erd(svg) {
+      own(svg, '.dg-node').forEach((n) => tag(n, 'erd-entity'));
+      own(svg, ':scope > text').forEach((t) => {
+        const s = txt(t);
+        if (/^PK /.test(s)) tag(t, 'erd-pk'); else if (/^FK /.test(s)) tag(t, 'erd-fk');
+        else if (s.length < 32 && /:|many/.test(s)) tag(t, 'erd-card');
+      });
+      own(svg, '.dg-edge').forEach((g) => { const m = g.querySelector(':scope > path.dg-ln'); tag(g, m && m.classList.contains('dg-thin') ? 'erd-crow' : 'erd-rel'); });
+    },
+    c4(svg) {
+      const f = svg.closest('figure[data-fig]'), id = f ? f.getAttribute('data-fig') : '';
+      own(svg, '.dg-actor').forEach((a) => tag(a, 'c4-person'));
+      own(svg, '.dg-node').forEach((n) => {
+        const r = n.querySelector(':scope > rect'), s = txt(n);
+        if (r && r.classList.contains('dg-dash')) return tag(n, 'c4-boundary');
+        if (/\[software system\]/.test(s)) return tag(n, 'c4-system');
+        if (/external system|provider/i.test(s)) return tag(n, 'c4-external');
+        tag(n, id === 'c4-component' ? 'c4-component' : id === 'c4-container' ? 'c4-container' : 'c4-system');
+      });
+      own(svg, ':scope > text.dg-b').forEach((t) => tag(t, 'c4-boundary'));
+      own(svg, '.dg-edge').forEach((g) => tag(g, 'c4-rel'));
+    }
+  };
+
+  function prepare(svg) {
+    if (!svg || svg.hasAttribute('data-nk')) return;
+    const k = kindOf(svg);
+    svg.setAttribute('data-nk', k || '-');
+    if (k && RULES[k]) try { RULES[k](svg); } catch (e) { if (window.console) console.error(e); }
+  }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function html(key) {
+    const n = N[key]; if (!n) return '';
+    const bn = document.documentElement.getAttribute('data-lang') === 'bn';
+    return '<b class="dg-tip-n">' + esc(bn ? n[2] : n[0]) + '</b>' + esc(bn ? n[3] : n[1]);
+  }
+  return { prepare, html, N };
 })();
 
 /* ---------- sequence diagram builder ----------

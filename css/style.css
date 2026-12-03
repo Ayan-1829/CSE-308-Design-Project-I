@@ -953,6 +953,12 @@ body.deck-page .slide :where(.yn,.g-wk,.rm-lab,.tl-err,.tex-log){font-size:var(-
 .dg-tipbox::after{content:"";position:absolute;left:var(--tip-x,50%);bottom:-7px;width:14px;height:14px;margin-left:-7px;background:inherit;transform:rotate(45deg);border-radius:2px}
 .dg-tipbox.below::after{bottom:auto;top:-7px}
 .dg-tipbox:lang(bn){font-family:'Noto Sans Bengali',var(--f-accessible)}
+/* notation tips (diagram.js NOTATION): hover a DFD / UML / ER / C4 symbol to see what it means */
+.dg-hit{fill:none;stroke:transparent;stroke-width:14px;pointer-events:stroke}
+.dg [data-ntip]{cursor:help}
+.dg [data-ntip]:hover :is(rect,circle,ellipse,path,polygon,polyline):not(.dg-hit):not(.dg-fillonly){stroke:var(--accent)}
+.dg text[data-ntip]:hover,.dg [data-ntip]:hover text[data-ntip]{fill:var(--accent)}
+.dg-tip-n{display:block;margin-bottom:4px}
 @media (prefers-reduced-motion:reduce){.dg-tipbox{transition:none}}
 /* ---- example SRS document (example-srs.html): a paper-like page, printable ---- */
 .doc-actions{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 18px}
