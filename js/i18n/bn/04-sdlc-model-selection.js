@@ -220,3 +220,8 @@ I18N_BN_ADD({
 "Which model builds a quick model mainly to discover what users want?": "কোন model মূলত ব্যবহারকারীরা কী চান তা আবিষ্কারের জন্য একটি দ্রুত model তৈরি করে?",
 "Prototyping refines a model with users until the requirements are clear.": "Requirement স্পষ্ট না হওয়া পর্যন্ত prototyping ব্যবহারকারীদের সাথে একটি model পরিমার্জন করে।"
 });
+
+/* learning levels: new Beginner/Expert text (GUB/_tools/levels) */
+I18N_BN_ADD({
+"In depth": "আরও গভীরে"
+});

@@ -290,3 +290,8 @@ I18N_BN_ADD({
 "In LaTeX you don’t: it numbers figures, tables, sections, equations and citations for you and keeps every cross-reference correct. It is also what IEEE, ACM and most universities expect.": "LaTeX-এ তা করতে হয় না: এটি figure, table, section, equation আর citation-এর নম্বর নিজেই দেয় আর প্রতিটি cross-reference ঠিক রাখে। IEEE, ACM আর বেশিরভাগ বিশ্ববিদ্যালয়ও এটাই চায়।",
 "This topic covers Lab II (text, maths, packages) and Lab III (structure, references, figures, tables, citations).": "এই topic-এ আছে Lab II (লেখা, গণিত, package) আর Lab III (কাঠামো, reference, figure, table, citation)।"
 });
+
+/* learning levels: new Beginner/Expert text (GUB/_tools/levels) */
+I18N_BN_ADD({
+"In depth": "আরও গভীরে"
+});

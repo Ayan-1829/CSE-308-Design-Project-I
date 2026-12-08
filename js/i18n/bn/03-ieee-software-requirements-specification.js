@@ -391,3 +391,8 @@ I18N_BN_ADD({
 "Personal data is protected as the law requires. E.g. a PIN is never stored or logged in clear text.": "আইন অনুযায়ী ব্যক্তিগত data সুরক্ষিত থাকে। যেমন PIN কখনো সাধারণ লেখায় সংরক্ষিত বা log হয় না।",
 "The system must not cause harm or loss. E.g. no account is debited if the cash is not dispensed.": "System কোনো ক্ষতি বা লোকসান ঘটাবে না। যেমন নগদ না দিলে কোনো account থেকে টাকা কাটা হয় না।"
 });
+
+/* learning levels: new Beginner/Expert text (GUB/_tools/levels) */
+I18N_BN_ADD({
+"In depth": "আরও গভীরে"
+});

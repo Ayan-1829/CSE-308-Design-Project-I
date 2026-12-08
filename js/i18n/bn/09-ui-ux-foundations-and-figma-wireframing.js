@@ -428,3 +428,8 @@ I18N_BN_ADD({
 "Not yet. Change these:": "এখনো হয়নি। এগুলো বদলান:",
 "A child cannot fill a frame that hugs it in the same direction, so Figma switches the frame to a fixed width.": "একটি child তাকে hug করা frame-কে একই দিকে fill করতে পারে না, তাই Figma frame-টিকে fixed width-এ বদলে দেয়।"
 });
+
+/* learning levels: new Beginner/Expert text (GUB/_tools/levels) */
+I18N_BN_ADD({
+"In depth": "আরও গভীরে"
+});

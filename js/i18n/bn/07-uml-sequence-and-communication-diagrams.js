@@ -247,3 +247,8 @@ I18N_BN_ADD({
 "<b>Message 16:</b> Whatever happened, the card is ejected at the end.": "<b>Message 16:</b> যা-ই ঘটুক, শেষে card ফেরত দেওয়া হয়।",
 "Message 16: Whatever happened, the card is ejected at the end.": "Message 16: যা-ই ঘটুক, শেষে card ফেরত দেওয়া হয়।"
 });
+
+/* learning levels: new Beginner/Expert text (GUB/_tools/levels) */
+I18N_BN_ADD({
+"In depth": "আরও গভীরে"
+});

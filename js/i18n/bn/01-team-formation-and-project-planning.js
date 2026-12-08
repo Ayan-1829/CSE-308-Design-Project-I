@@ -356,3 +356,8 @@ I18N_BN_ADD({
 "Most student projects fail like this, not because of code. This first lab sets up the cure: a team with clear roles, a project worth doing, and a plan that says what happens each week, what it costs and what could go wrong.": "বেশিরভাগ ছাত্র-project ব্যর্থ হয় এভাবেই, কোডের কারণে নয়। এই প্রথম ল্যাব প্রতিকারের ব্যবস্থা করে: স্পষ্ট দায়িত্বসহ একটি দল, করার মতো একটি project, আর এমন একটি পরিকল্পনা, যা বলে প্রতি সপ্তাহে কী হবে, খরচ কত আর কী ভুল হতে পারে।",
 "You will also write the first chapter of your report: the proposal.": "আপনি report-এর প্রথম chapter-ও লিখবেন: proposal।"
 });
+
+/* learning levels: new Beginner/Expert text (GUB/_tools/levels) */
+I18N_BN_ADD({
+"In depth": "আরও গভীরে"
+});

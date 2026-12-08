@@ -248,3 +248,8 @@ I18N_BN_ADD({
 "Realizes Payable: implements pay() and refund() by charging a debit card.": "Payable realize করে: debit card থেকে টাকা কেটে pay() ও refund() implement করে।",
 "Realizes Payable: implements the same two operations through a mobile wallet.": "Payable realize করে: একই দুটি operation একটি mobile wallet-এর মাধ্যমে implement করে।"
 });
+
+/* learning levels: new Beginner/Expert text (GUB/_tools/levels) */
+I18N_BN_ADD({
+"In depth": "আরও গভীরে"
+});

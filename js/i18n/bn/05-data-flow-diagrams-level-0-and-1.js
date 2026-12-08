@@ -203,3 +203,8 @@ I18N_BN_ADD({
 "Registrar staff maintain student records, course offerings and fee rates; each change is logged (FR-22–FR-24, NFR-11).": "Registrar-এর কর্মীরা শিক্ষার্থীর রেকর্ড, course offering ও ফি-র হার রক্ষণাবেক্ষণ করেন; প্রতিটি পরিবর্তন log করা হয় (FR-22–FR-24, NFR-11)।",
 "Faculty enter marks; grades, GPA and CGPA are calculated; results are published (FR-04, FR-13–FR-16).": "শিক্ষকেরা নম্বর দেন; grade, GPA ও CGPA হিসাব হয়; ফলাফল প্রকাশ করা হয় (FR-04, FR-13–FR-16)।"
 });
+
+/* learning levels: new Beginner/Expert text (GUB/_tools/levels) */
+I18N_BN_ADD({
+"In depth": "আরও গভীরে"
+});

@@ -246,3 +246,8 @@ I18N_BN_ADD({
 "part of the system": "system-এর অংশ",
 "It supports the ATM’s use cases from outside the system.": "এটি system-এর বাইরে থেকে ATM-এর use case-গুলোকে সহায়তা করে।"
 });
+
+/* learning levels: new Beginner/Expert text (GUB/_tools/levels) */
+I18N_BN_ADD({
+"In depth": "আরও গভীরে"
+});

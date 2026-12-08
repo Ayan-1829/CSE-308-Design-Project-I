@@ -232,3 +232,8 @@ I18N_BN_ADD({
 "This deck follows one team from a real headache — students queueing for an hour at the campus medical centre — all the way to wireframes tested with users. Each step uses that lab’s method and points back to the requirements.": "এই deck একটি দলকে অনুসরণ করে একটি বাস্তব মাথাব্যথা থেকে — campus medical centre-এ ছাত্রদের এক ঘণ্টার লাইন — ব্যবহারকারীদের দিয়ে পরীক্ষা করা wireframe পর্যন্ত। প্রতিটি ধাপ সেই ল্যাবের পদ্ধতি ব্যবহার করে আর requirement-এর দিকে ফিরে তাকায়।",
 "Open it at the start for the big picture, and again at each lab to see that step done in full.": "শুরুতে খুলুন বড় ছবিটা দেখতে, আর প্রতিটি ল্যাবে আবার খুলুন সেই ধাপটি পুরোপুরি করা দেখতে।"
 });
+
+/* learning levels: new Beginner/Expert text (GUB/_tools/levels) */
+I18N_BN_ADD({
+"In depth": "আরও গভীরে"
+});
