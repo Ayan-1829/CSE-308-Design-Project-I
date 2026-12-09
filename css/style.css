@@ -588,14 +588,14 @@ textarea{font:500 15px/1.5 var(--f-mono);resize:vertical}
 .g-bar{border-radius:6px;padding:5px 8px;color:#fff;font:700 12.5px var(--f-accessible);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:28px;display:flex;align-items:center}
 .g-bar.c0{background:var(--ac)}.g-bar.c1{background:var(--accent)}.g-bar.c2{background:#3B6BB0}.g-bar.c3{background:#8A5A00}
 /* risk matrix */
-.rmatrix{display:grid;grid-template-columns:28px repeat(5,minmax(44px,1fr));gap:3px;align-content:start;position:relative;padding-left:22px}
+.rmatrix{display:grid;grid-template-columns:28px repeat(5,minmax(44px,1fr));gap:3px;align-content:start;position:relative;padding-left:34px}
 .rm-lab{display:flex;align-items:center;justify-content:center;font:700 13px var(--f-accessible);color:var(--ink-3)}
 .rm-cell{min-height:46px;border-radius:6px;display:flex;flex-wrap:wrap;gap:3px;align-items:center;justify-content:center;padding:3px}
 .rm-cell.lo{background:var(--ok-soft)}.rm-cell.md{background:#FDF1C7}.rm-cell.hi{background:var(--bad-soft)}
 :root[data-theme="dark"] .rm-cell.md{background:rgba(234,179,8,.18)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rm-cell.md{background:rgba(234,179,8,.18)}}
 .rm-dot{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:700 12.5px var(--f-accessible)}
-.rm-y{position:absolute;left:-18px;top:45%;transform:rotate(-90deg);font:600 13px var(--f-accessible);color:var(--ink-3);white-space:nowrap}
+.rm-y{position:absolute;left:14px;top:42%;transform:translate(-50%,-50%) rotate(-90deg);font:600 13px var(--f-accessible);color:var(--ink-3);white-space:nowrap}
 .rm-x{grid-column:2 / -1;text-align:center;font:600 13px var(--f-accessible);color:var(--ink-3)}
 .rl{font:700 13px var(--f-accessible);padding:2px 9px;border-radius:99px}
 .rl.lo{background:var(--ok-soft);color:var(--ok)}.rl.md{background:#FDF1C7;color:#7A5200}.rl.hi{background:var(--bad-soft);color:var(--bad)}
@@ -1281,4 +1281,10 @@ body.deck-page .slide .ncard h4{font-size:var(--pj-body)!important}
 .ngrid.tools .ncard h4 a{color:inherit;text-decoration-thickness:1px}
 body.deck-page .slide .ngrid.tools .ncard p.ntag{margin-top:6px;color:var(--ac-ink);font-weight:600}
 .step-side .demo-sub{margin:0}
+/* zoomed HTML charts (data-zoom): a copy inside slide/tool classes, scaled from its top-left corner */
+.fz-html{position:relative;overflow:hidden}
+.fz-html>.fz-slide{position:absolute!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;display:block!important;width:max-content!important;height:auto!important;padding:0!important;margin:0!important;overflow:visible!important;transform-origin:0 0;background:none!important}
+.fz-html .fz-demo{margin:0}
+.zoom-wrap{position:relative}
+.zoom-wrap>.fz-btn{top:-48px;right:0}
 /* /topic 7 */

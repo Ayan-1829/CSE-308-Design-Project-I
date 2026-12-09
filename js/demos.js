@@ -62,7 +62,7 @@ DEMOS['gantt'] = (root) => {
     info.innerHTML = `Project length: <b>${last} weeks</b> · busiest week: <b>week ${busy.indexOf(peak) + 1}</b> with <b>${peak}</b> tasks running in parallel` + (gaps.length ? ` · idle weeks: <b>${gaps.join(', ')}</b>` : ' · no idle weeks');
   }
   draw();
-  root.append(demoBox('Gantt chart builder', 'Edit a task’s start week or length and the chart redraws. Overlapping bars are tasks that run in parallel; the summary shows the total length and the busiest week.', tbl, chart, info));
+  root.append(demoBox('Gantt chart builder', 'Edit a task’s start week or length and the chart redraws. Overlapping bars are tasks that run in parallel; the summary shows the total length and the busiest week.', tbl, h('div', { class: 'zoom-wrap', 'data-zoom': 'Gantt chart' }, chart), info));
 };
 
 DEMOS['budget'] = (root) => {
@@ -142,7 +142,7 @@ DEMOS['risk'] = (root) => {
     plan.append(h('ol', { class: 'small' }, top.map(({ r, k, s }) => h('li', null, h('b', null, `#${k + 1} ${r.n}`), ` (score ${s}): ` + RESP[level(s)[1]]))));
   }
   draw();
-  root.append(demoBox('Risk register and matrix', 'Score = probability × impact. The 5 × 5 matrix places each numbered risk; the list below ranks them and suggests a response.', tb, h('div', { class: 'cols gap' }, grid, plan)));
+  root.append(demoBox('Risk register and matrix', 'Score = probability × impact. The 5 × 5 matrix places each numbered risk; the list below ranks them and suggests a response.', tb, h('div', { class: 'cols gap' }, h('div', { class: 'zoom-wrap', 'data-zoom': 'Risk matrix' }, grid), plan)));
 };
 
 /* ================= Topic 2: LaTeX ================= */

@@ -204,12 +204,17 @@ function consoleEl(label) {
 
 /* zoom:begin -- a zoom button on every figure and diagram image, opening it full screen */
 (function FIGZOOM() {
-  var SEL = 'figure.fig:not(.nfig), .uml-out';
+  /* figures, PlantUML outputs, the diagrams inside interactive tools (.demo .fig-box), and HTML charts marked data-zoom */
+  var SEL = 'figure.fig:not(.nfig), .uml-out, .demo .fig-box, [data-zoom]';
   var ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg>';
-  function media(box) { return box.querySelector('svg.dg') || box.querySelector('img'); }
+  function media(box) {
+    if (box.hasAttribute('data-zoom')) return box.querySelector(':scope > :not(.fz-btn)');
+    return box.querySelector('svg.dg') || box.querySelector('img');
+  }
   function addButtons(root) {
     (root || document).querySelectorAll(SEL).forEach(function (box) {
       if (box.querySelector(':scope > .fz-btn') || !media(box) || box.closest('.fz-ov')) return;
+      if (box.classList.contains('fig-box') && box.closest('figure.fig, .nfig, [data-zoom]')) return;   /* the figure around it has the button */
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'fz-btn no-print'; b.innerHTML = ICON;
       b.setAttribute('aria-label', 'Zoom in on this figure'); b.title = 'Zoom';
@@ -288,6 +293,7 @@ function consoleEl(label) {
     var fx = (stage.scrollLeft + px - inner.offsetLeft) / oldW, fy = (stage.scrollTop + py - inner.offsetTop) / oldH;
     k = nk;
     item.style.width = Math.round(natW * k) + 'px'; item.style.height = Math.round(natH * k) + 'px';
+    if (item.fzScale) item.fzScale.style.transform = 'scale(' + k + ')';
     stage.scrollLeft = inner.offsetLeft + fx * inner.offsetWidth - px; stage.scrollTop = inner.offsetTop + fy * inner.offsetHeight - py;
     pct.textContent = Math.round(k / fit * 100) + '%';
   }
@@ -313,7 +319,14 @@ function consoleEl(label) {
   function open(box, btn) {
     if (!ov) build();
     var src = media(box); opener = btn;
-    if (src.tagName.toLowerCase() === 'svg') {
+    if (box.hasAttribute('data-zoom')) {
+      /* an HTML chart: a copy inside the same slide/tool classes, so the site's styles still apply, scaled as a whole */
+      var copy = src.cloneNode(true); copy.style.width = src.offsetWidth + 'px'; copy.style.margin = '0';
+      var demo = document.createElement('div'); demo.className = 'demo fz-demo'; demo.appendChild(copy);
+      var sl = document.createElement('section'); sl.className = 'slide active fz-slide'; sl.appendChild(demo);
+      item = document.createElement('div'); item.className = 'fz-item fz-html'; item.appendChild(sl); item.fzScale = sl;
+      natW = natH = 1;   /* measured once the overlay is showing */
+    } else if (src.tagName.toLowerCase() === 'svg') {
       var vb = (src.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
       natW = vb[2] || src.getBoundingClientRect().width; natH = vb[3] || src.getBoundingClientRect().height;
       item = src.cloneNode(true); item.removeAttribute('style'); item.classList.add('fz-item');
@@ -326,11 +339,12 @@ function consoleEl(label) {
     inner.replaceChildren(item);
     stepper = box.fzStep || null; stepBox = box; ov.classList.toggle('fz-steps', !!stepper);
     inner.classList.toggle('fz-white', !!box.closest('.uml-out') || box.classList.contains('uml-out'));
-    var label = caption(box, src);
+    var label = box.getAttribute('data-zoom') || caption(box, src);
     ov.querySelector('.fz-cap').textContent = label; ov.querySelector('.fz-cap').title = label; ov.setAttribute('aria-label', 'Zoomed figure: ' + label);
     if (stepper) paintStep();
     document.documentElement.classList.add('fz-lock');
     ov.classList.add('on');
+    if (item.fzScale) { natW = item.fzScale.offsetWidth || 1; natH = item.fzScale.offsetHeight || 1; }
     measureFit(); k = fit; setK(fit);
     ov.querySelector('[data-z="close"]').focus();
   }
@@ -342,6 +356,10 @@ function consoleEl(label) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { addButtons(); });
   else addButtons();
   window.addEventListener('load', function () { addButtons(); });
+  /* tools redraw their diagrams (and drop the button with them): add buttons again after any change */
+  var pend = 0;
+  new MutationObserver(function () { if (pend) return; pend = setTimeout(function () { pend = 0; addButtons(); }, 120); })
+    .observe(document.documentElement, { childList: true, subtree: true });
   window.FIGZOOM = { add: addButtons };
 })();
 /* zoom:end */
