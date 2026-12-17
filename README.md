@@ -30,7 +30,7 @@
 
 ## 📚 Topics
 
-10 decks · 350 slides. Each title opens the live deck.
+10 decks · 372 slides. Each title opens the live deck.
 
 | # | Topic | Slides |
 |:--:|---|:--:|
@@ -43,7 +43,7 @@
 | **6** | [UML Use Case Diagrams](https://ayan-1829.github.io/CSE-308-Design-Project-I/topics/06-uml-use-case-diagrams.html) | 29 |
 | **7** | [UML Sequence & Communication Diagrams](https://ayan-1829.github.io/CSE-308-Design-Project-I/topics/07-uml-sequence-and-communication-diagrams.html) | 31 |
 | **8** | [UML Class Diagrams](https://ayan-1829.github.io/CSE-308-Design-Project-I/topics/08-uml-class-diagrams.html) | 35 |
-| **9** | [UI/UX Foundations & Figma Wireframing](https://ayan-1829.github.io/CSE-308-Design-Project-I/topics/09-ui-ux-foundations-and-figma-wireframing.html) | 42 |
+| **9** | [UI/UX Foundations & Figma Wireframing](https://ayan-1829.github.io/CSE-308-Design-Project-I/topics/09-ui-ux-foundations-and-figma-wireframing.html) | 53 |
 
 ## ⌨️ Using the slides
 
@@ -83,6 +83,8 @@ css/style.css         all styling (colour tokens at the top; light and dark them
 js/core.js            helpers, theme toggle, storage
 js/diagram.js         SVG kit for DFD / UML / process diagrams, and the sequence-diagram builder
 js/figs.js            every figure (FIGS[id]) used by <figure class="fig" data-fig="id">
+js/uiux.js            topic 9: figures to explore, self-tests and experiments
+js/figs-usms.js       wireframes and layouts of example-wireframes.html
 js/latex.js           LaTeX/BibTeX highlighter and the in-browser LaTeX previewer
 js/demos.js           interactive tools (DEMOS[id]) used by <div data-demo="id">
 js/quiz.js, js/page.js, js/slides.js, js/annotate.js   quiz, mounting, slide engine, drawing layer

@@ -933,6 +933,11 @@ const USMS_WF = () => {
   const box = (x, y, w, hh, cls) => k.push(sv('rect', { x, y, width: w, height: hh, rx: 8, class: cls || 'dg-wf' }));
   return { k, ph, btn, txt, box };
 };
+/* transparent areas with pop-ups on top of a finished figure: [[x, y, w, h, name, text], …] (diagram.js shows them) */
+function tipAreas(svg, list) {
+  list.forEach(([x, y, w, hh, name, text]) => svg.append(D.tip(sv('g', { class: 'xf-spot', 'data-xfk': 'fig:' }, sv('rect', { x, y, width: w, height: hh, rx: 6, class: 'xf-hit' })), text, name)));
+  return svg;
+}
 FIGS['usms-wire-enroll'] = () => {
   const { k, ph, btn, txt, box } = USMS_WF();
   ph(20, 'Register'); txt(32, 112, 'Spring 2026 · 12 of 21 credits');
@@ -952,7 +957,11 @@ FIGS['usms-wire-enroll'] = () => {
   k.push(L([[232, 232], [278, 232]], { end: 'arrow', cls: 'dg-acc' }), TX(255, 218, 'tap', 'dg-s dg-acct'));
   k.push(L([[492, 352], [538, 352]], { end: 'arrow', cls: 'dg-acc' }), TX(515, 338, 'confirm', 'dg-s dg-acct'));
   k.push(L([[385, 40], [385, 16], [905, 16], [905, 38]], { end: 'arrow', dash: true, cls: 'dg-acc', label: 'a check fails (here: CSE 202 without CSE 201)', at: .5, dy: -1, lcls: 'dg-acct' }));
-  return D.svg(1030, 440, 'Wireframes: enroll in a course', k, { scale: 1 });
+  return tipAreas(D.svg(1030, 440, 'Wireframes: enroll in a course', k, { scale: 1, min: 0.56 }), [
+    [16, 34, 218, 400, '1. Choose', 'Each card answers the three questions students ask: when, which section, is there a seat? A full course offers the waiting list instead of a dead button.'],
+    [276, 34, 218, 400, '2. Check', 'The last chance to notice a mistake. It shows the result before it happens: 15 of 21 credits.'],
+    [536, 34, 218, 400, '3. Done', 'A clear end: what was booked, where to find it, and the two things people want to do next.'],
+    [796, 34, 218, 400, 'When a check fails', 'It names the rule, shows your own record, and offers a way on. Compare it with “Error 409”.']]);
 };
 FIGS['usms-wire-pay'] = () => {
   const { k, ph, btn, txt, box } = USMS_WF();
@@ -971,14 +980,17 @@ FIGS['usms-wire-pay'] = () => {
   btn(592, 334, 186, 'Download receipt (PDF)', false); btn(592, 380, 186, 'Done', true);
   k.push(L([[232, 352], [298, 352]], { end: 'arrow', cls: 'dg-acc' }), TX(265, 338, 'tap Pay', 'dg-s dg-acct'));
   k.push(L([[512, 352], [578, 352]], { end: 'arrow', cls: 'dg-acc' }), TX(545, 330, 'gateway\nconfirms', 'dg-s dg-acct'));
-  return D.svg(810, 440, 'Wireframes: pay tuition online', k);
+  return tipAreas(D.svg(810, 440, 'Wireframes: pay tuition online', k), [
+    [16, 34, 218, 400, 'The amount, explained', 'Credits times rate, plus the semester fee (FR-18). The same sum stands on the button, so nobody pays blind.'],
+    [296, 34, 218, 400, 'Not our screen', 'The gateway draws this page. We cannot design it, so our test plan uses the gateway’s sandbox.'],
+    [576, 34, 218, 400, 'Proof', 'A receipt number, a PDF and an email (FR-20). Three places, because students are asked for it later.']]);
 };
 FIGS['usms-wire-marks'] = () => {
   const k = [];
   const txt = (x, y, t, c, a) => k.push(TX(x, y, t, c || 'dg-s', a || 'start'));
   k.push(sv('rect', { x: 10, y: 10, width: 880, height: 440, rx: 10, class: 'dg-box' }), sv('rect', { x: 10, y: 10, width: 880, height: 34, rx: 10, class: 'dg-wf2' }));
   [24, 42, 60].forEach((x) => k.push(sv('circle', { cx: x + 6, cy: 27, r: 5, class: 'dg-wf' })));
-  txt(90, 27, 'USMS · Faculty', 'dg-t2'); txt(870, 27, 'Dr. S. Karim  ·  Log out', 'dg-s', 'end');
+  txt(90, 27, 'USMS · Faculty', 'dg-t2'); txt(846, 27, 'Dr. S. Karim  ·  Log out', 'dg-s', 'end');
   txt(34, 76, 'Enter marks · CSE 202 Section 3 · Spring 2026', 'dg-t'); txt(34, 100, '38 students · submit by 20 Jun 2026 · grades follow the university scale (BR-05)');
   const cols = [[34, 'Student ID'], [200, 'Name'], [470, 'Marks (0–100)'], [720, 'Grade']];
   k.push(sv('rect', { x: 30, y: 116, width: 840, height: 30, class: 'dg-wf2' })); cols.forEach(([x, t]) => txt(x + 6, 131, t, 'dg-t2'));
@@ -994,7 +1006,10 @@ FIGS['usms-wire-marks'] = () => {
   txt(34, 392, '1 error · 1 empty · saved 2 min ago', 'dg-s');
   k.push(sv('rect', { x: 560, y: 378, width: 140, height: 36, rx: 8, class: 'dg-wf' }), TX(630, 396, 'Save draft', 'dg-t2'));
   k.push(sv('rect', { x: 716, y: 378, width: 154, height: 36, rx: 8, class: 'dg-mk' }), TX(793, 396, 'Submit marks', 'dg-t2 dg-onfill'));
-  return D.svg(900, 460, 'Wireframe: faculty mark entry (desktop)', k, { scale: 1 });
+  return tipAreas(D.svg(900, 460, 'Wireframe: faculty mark entry (desktop)', k, { scale: 1 }), [
+    [28, 64, 560, 46, 'Context first', 'Course, section, semester, number of students and the deadline (FR-13). A teacher with three sections must see at once which one this is.'],
+    [468, 148, 260, 226, 'One column to type in', 'Tab moves from mark to mark. The grade appears beside it (FR-14), so a typing mistake is noticed at once.'],
+    [552, 372, 326, 48, 'Draft or submit', 'Save draft can be repeated. Submit is final, stays last and is blocked while an error is open.']]);
 };
 
 /* ================= Topic 9: Figma in practice ================= */
@@ -1067,3 +1082,12 @@ FIGS['cc-signin'] = () => {
   red('M60 276 V320 M54 276 H66 M54 320 H66', '48', 50, 298);
   return D.svg(560, 440, 'Wireframes: CampusCare sign-in, default and error state', k, { scale: 1 });
 };
+
+/* a line under every figure whose parts can be explored (D.tip with a name), so nobody misses it */
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('figure.fig').forEach((f) => {
+    if (!f.querySelector('[data-tip-now]')) return;
+    f.append(h('div', { class: 'xf-hint no-print' }, h('div', null, 'Hover over a part, tap it, or move with Tab')));
+    f.addEventListener('click', (e) => { const g = e.target.closest('[data-tip-now]'); if (g) DGTIP.show(g); });
+  });
+});
